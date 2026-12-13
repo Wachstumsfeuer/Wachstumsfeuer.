@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, products } from "@/data/products";
+import { ProductPreview } from "@/components/product-preview";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,18 +23,14 @@ export default async function ProductPage({ params }: Props) {
       <div className="mx-auto max-w-6xl">
         <Link href="/shop" className="text-sm font-bold text-[#244d3e] underline">← Zurück zur Kollektion</Link>
         <div className="mt-8 grid gap-10 md:grid-cols-2 md:items-center">
-          <div className="flex min-h-[420px] flex-col justify-between p-8 text-white sm:p-12" style={{ backgroundColor: product.color }}>
-            <span className="text-xs font-bold uppercase tracking-[.2em] text-white/60">{product.type} / Motivkonzept</span>
-            <p className="max-w-[13ch] text-5xl font-black leading-none tracking-tight sm:text-6xl">{product.quote}</p>
-            <span className="text-xs font-bold uppercase tracking-[.2em] text-[#c7e76c]">Wachstumsfeuer</span>
-          </div>
+          <div className="grid gap-3 sm:grid-cols-2"><ProductPreview product={product} />{product.back && <ProductPreview product={product} side="back" />}</div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[.2em] text-[#d8613b]">Streetwear / In Vorbereitung</p>
             <h1 className="mt-3 text-5xl font-black uppercase">{product.type}</h1>
             <p className="mt-4 text-xl font-bold">{product.quote}</p>
             <p className="mt-6 max-w-lg leading-8 text-black/65">{product.description}</p>
             <div className="mt-8 border-y border-black/10 py-5 text-sm leading-7 text-black/70">
-              <p className="mb-1"><strong>Motiv:</strong> Vorschau, die endgültige Gestaltung folgt.</p>
+              <p className="mb-1"><strong>Motiv:</strong> Illustrative Vorschau nach dem Musterentwurf. Schrift und Platzierung können vom tatsächlichen Druck abweichen.</p>
               <p className="mb-1"><strong>Größen und Farben:</strong> werden mit dem Produktionspartner festgelegt.</p>
               <p className="mb-0"><strong>Preis und Versand:</strong> werden vor Verkaufsstart bekannt gegeben.</p>
             </div>

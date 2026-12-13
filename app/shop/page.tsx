@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { products } from "@/data/products";
+import { ProductPreview } from "@/components/product-preview";
 
 export const metadata: Metadata = {
   title: "Streetwear",
@@ -26,11 +27,7 @@ export default function ShopPage() {
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {products.map((piece) => (
               <article key={piece.type} className="overflow-hidden bg-white">
-                <div className="flex min-h-80 flex-col justify-between p-7 text-white" style={{ backgroundColor: piece.color }}>
-                  <span className="text-xs font-bold uppercase tracking-[.2em] text-white/60">{piece.type} / Konzept</span>
-                  <p className="max-w-[13ch] text-4xl font-black leading-none tracking-tight">{piece.quote}</p>
-                  <span className="text-xs font-bold uppercase tracking-[.2em] text-[#c7e76c]">Wachstumsfeuer</span>
-                </div>
+                <ProductPreview product={piece} />
                 <div className="p-6"><div className="flex items-center justify-between gap-3"><h3 className="mb-0 text-2xl font-bold">{piece.type}</h3><span className="rounded-full bg-[#eee8dc] px-3 py-1 text-xs font-bold">Coming soon</span></div><p className="mt-3 text-sm leading-6 text-black/60">{piece.detail}</p><Link href={`/shop/${piece.slug}`} className="mt-4 inline-block text-sm font-bold text-[#244d3e] underline">Motiv ansehen →</Link></div>
               </article>
             ))}
