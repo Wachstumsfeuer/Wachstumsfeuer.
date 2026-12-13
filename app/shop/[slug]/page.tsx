@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: Props) {
             <p className="mt-4 text-xl font-bold">{product.quote}</p>
             <p className="mt-6 max-w-lg leading-8 text-black/65">{product.description}</p>
             <div className="mt-8 border-y border-black/10 py-5 text-sm leading-7 text-black/70">
-              <p className="mb-1"><strong>Motiv:</strong> Illustrative Vorschau nach dem Musterentwurf. Schrift und Platzierung können vom tatsächlichen Druck abweichen.</p>
+              <p className="mb-1"><strong>Motiv:</strong> Digitale Produktvorschau. Der tatsächliche Druck kann leicht abweichen.</p>
               <p className="mb-1"><strong>Größen und Farben:</strong> werden mit dem Produktionspartner festgelegt.</p>
               <p className="mb-0"><strong>Preis und Versand:</strong> werden vor Verkaufsstart bekannt gegeben.</p>
             </div>
