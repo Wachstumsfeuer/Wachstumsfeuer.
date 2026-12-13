@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { books } from "@/data/books";
+import { products } from "@/data/products";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://wachstumsfeuer.de";
@@ -8,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/buecher",
     "/kategorien",
+    "/shop",
     "/ueber",
     "/impressum",
     "/datenschutz",
@@ -25,5 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...bookPages];
+  const productPages: MetadataRoute.Sitemap = products.map((product) => ({
+    url: `${base}/shop/${product.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+  return [...staticPages, ...bookPages, ...productPages];
 }
+
