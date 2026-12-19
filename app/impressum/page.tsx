@@ -1,3 +1,18 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Impressum", description: "Impressum von Wachstumsfeuer." };
-export default function ImprintPage() { return <main className="px-5 py-16 sm:py-24"><article className="mx-auto max-w-3xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#d8613b]">Rechtliches</p><h1 className="display mt-4 text-5xl font-bold">Impressum</h1><div className="mt-12 space-y-8 leading-8 text-black/68"><section><h2 className="text-xl font-bold text-[#15201c]">Angaben gemäß § 5 TMG</h2><p className="mt-2">[Name / Unternehmensname]<br />[Straße und Hausnummer]<br />[PLZ Ort]<br />Deutschland</p></section><section><h2 className="text-xl font-bold text-[#15201c]">Kontakt</h2><p className="mt-2">E-Mail: [E-Mail-Adresse]<br />Telefon: [Telefonnummer]</p></section><section><h2 className="text-xl font-bold text-[#15201c]">Verantwortlich für den Inhalt</h2><p className="mt-2">[Name, Anschrift wie oben]</p></section><p className="rounded bg-[#eee8dc] p-5 text-sm">Bitte ersetze die Platzhalter vor der Veröffentlichung durch deine vollständigen Angaben. Dies ist keine Rechtsberatung.</p></div></article></main>; }
+import Link from "next/link";
+import { LegalPage } from "@/components/legal";
+
+export const metadata: Metadata = { title: "Impressum", robots: { index: false } };
+
+export default function ImprintPage() {
+  return (
+    <LegalPage title="Impressum">
+      <section>
+        <h2>Wachstumsfeuer</h2>
+        <p>Hier findest du Buchempfehlungen und eine Vorschau auf die Streetwear-Kollektion.
+          Bestellungen sind über diese Website derzeit nicht möglich.</p>
+      </section>
+      <Link href="/datenschutz">Zur Datenschutzerklärung</Link>
+    </LegalPage>
+  );
+}

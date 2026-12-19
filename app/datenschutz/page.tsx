@@ -1,3 +1,64 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Datenschutz", description: "Datenschutzerklärung von Wachstumsfeuer." };
-export default function PrivacyPage() { return <main className="px-5 py-16 sm:py-24"><article className="mx-auto max-w-3xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#d8613b]">Rechtliches</p><h1 className="display mt-4 text-5xl font-bold">Datenschutz</h1><div className="mt-12 space-y-8 leading-8 text-black/68"><section><h2 className="text-xl font-bold text-[#15201c]">1. Datenschutz auf einen Blick</h2><p className="mt-2">Diese Website ist als statische Informationsseite angelegt. Beim Besuch können technisch notwendige Server-Logdaten verarbeitet werden, etwa IP-Adresse, Zeitpunkt und aufgerufene Seite.</p></section><section><h2 className="text-xl font-bold text-[#15201c]">2. Verantwortliche Stelle</h2><p className="mt-2">[Name / Unternehmensname]<br />[Anschrift]<br />E-Mail: [E-Mail-Adresse]</p></section><section><h2 className="text-xl font-bold text-[#15201c]">3. Externe Links und Affiliate-Links</h2><p className="mt-2">Künftig können Links zu externen Anbietern oder Affiliate-Partnern eingefügt werden. Beim Anklicken gelten die Datenschutzbestimmungen des jeweiligen Anbieters. Affiliate-Links werden vor der Veröffentlichung transparent gekennzeichnet.</p></section><section><h2 className="text-xl font-bold text-[#15201c]">4. Deine Rechte</h2><p className="mt-2">Du kannst Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit verlangen sowie dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p></section><p className="rounded bg-[#eee8dc] p-5 text-sm">Diese Vorlage muss vor dem Livegang an die tatsächlich verwendeten Dienste, das Hosting und die Kontaktdaten angepasst werden. Sie ersetzt keine Rechtsberatung.</p></div></article></main>; }
+import { LegalPage } from "@/components/legal";
+
+export const metadata: Metadata = { title: "Datenschutz", robots: { index: false } };
+
+const host = process.env.VERCEL === "1"
+  ? { name: "Vercel Inc.", terms: "https://vercel.com/legal/dpa" }
+  : { name: "Netlify, Inc.", terms: "https://www.netlify.com/pdf/netlify-dpa.pdf" };
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Datenschutzerklärung">
+      <section>
+        <h2>Aufruf der Website</h2>
+        <p>Die Seiten und Bilder werden über {host.name} (USA) ausgeliefert. Dabei verarbeitet
+          der Hostinganbieter insbesondere deine IP-Adresse, den Zeitpunkt, die angeforderte
+          Adresse, den Antwortstatus sowie Angaben zu Browser und Betriebssystem. Je nach
+          Browsereinstellung kann auch die zuvor besuchte Seite übermittelt werden.</p>
+        <p>Diese Daten dienen der Auslieferung, der Fehlersuche und dem Schutz vor Missbrauch.
+          Rechtsgrundlage ist mein berechtigtes Interesse an einem sicheren und zuverlässigen
+          Betrieb gemäß Art. 6 Abs. 1 Buchst. f DSGVO. Ohne Übermittlung der technischen
+          Verbindungsdaten kann dein Browser die Seite nicht abrufen.</p>
+        <p>Protokolldaten werden für die technische Fehleranalyse und die Untersuchung von
+          Sicherheitsvorfällen benötigt. {process.env.HOST_RETENTION ||
+            "Die genaue Speicherdauer beim Hostinganbieter wird noch geprüft."}</p>
+        <p>Der Anbieter kann Unterauftragnehmer einsetzen und Daten auch außerhalb des
+          Europäischen Wirtschaftsraums verarbeiten, insbesondere in den USA.
+          {" "}{process.env.HOST_TRANSFERS || "Welche Garantien im konkreten Fall gelten, wird noch geprüft."}
+          {" "}<a href={host.terms} rel="noreferrer">Informationen zur Auftragsverarbeitung bei {host.name}</a>.
+          Eine Kopie der geltenden Garantien kannst du über die oben genannte Adresse anfordern.</p>
+      </section>
+      <section>
+        <h2>Büchersuche und Produktvorschau</h2>
+        <p>Die Suche filtert die Bücher direkt in deinem Browser. Deine Suchbegriffe werden
+          dabei nicht an einen Suchdienst gesendet. Die Website bindet keine eigenen
+          Analyse- oder Werbepixel ein. Die Produktbilder sind lokal hinterlegt.
+          Im Shop kannst du derzeit keine Bestellung aufgeben.</p>
+      </section>
+      <section>
+        <h2>Kontakt per E-Mail</h2>
+        <p>Wenn du mir schreibst, verarbeite ich deine E-Mail-Adresse, gegebenenfalls deinen
+          Namen und den Inhalt deiner Nachricht, um dir zu antworten. Ich nutze Outlook.com von Microsoft Ireland Operations Limited (Irland). Microsoft verarbeitet dabei auch technische Angaben zur Zustellung. Eine Verarbeitung in den USA ist möglich. Microsoft beschreibt dafür unter anderem das EU-US Data Privacy Framework und Standardvertragsklauseln in den <a href="https://www.microsoft.com/de-de/privacy/privacystatement" rel="noreferrer">Datenschutzbestimmungen</a>. Für allgemeine Anfragen beruht das auf meinem
+          berechtigten Interesse an der Kommunikation (Art. 6 Abs. 1 Buchst. f DSGVO).
+          Bei Anfragen zu einem Vertrag mit dir gilt Art. 6 Abs. 1 Buchst. b DSGVO.</p>
+        <p>Ich lösche die Korrespondenz, sobald die Anfrage abschließend geklärt ist,
+          sofern keine gesetzlichen Aufbewahrungspflichten bestehen oder die Nachrichten
+          noch zur Klärung von Rechtsansprüchen erforderlich sind.</p>
+      </section>
+      <section>
+        <h2>Deine Rechte</h2>
+        <p>Unter den gesetzlichen Voraussetzungen kannst du Auskunft, Berichtigung,
+          Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit verlangen.
+          Wende dich dafür an die oben genannte Kontaktadresse. Du kannst dich außerdem
+          bei einer Datenschutzaufsichtsbehörde beschweren, etwa an deinem Wohnort.</p>
+        <p><strong>Widerspruch nach Art. 21 DSGVO</strong></p>
+        <p>Beruht die Verarbeitung auf berechtigten Interessen, kannst du ihr jederzeit
+          aus Gründen deiner besonderen Situation widersprechen. Ich verarbeite die
+          betroffenen Daten dann nur weiter, wenn ich zwingende schutzwürdige Gründe
+          nachweisen kann, die deine Interessen, Rechte und Freiheiten überwiegen,
+          oder wenn dies der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen dient.</p>
+      </section>
+    </LegalPage>
+  );
+}
