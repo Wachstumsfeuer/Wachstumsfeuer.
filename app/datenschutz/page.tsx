@@ -22,13 +22,30 @@ export default function PrivacyPage() {
           Verbindungsdaten kann dein Browser die Seite nicht abrufen.</p>
         <p>Protokolldaten werden für die technische Fehleranalyse und die Untersuchung von
           Sicherheitsvorfällen benötigt. {process.env.HOST_RETENTION ||
-            "Die genaue Speicherdauer beim Hostinganbieter wird noch geprüft."}</p>
+            (process.env.VERCEL === "1" ? "Die genaue Speicherdauer wird noch geprüft." :
+              "Im aktuellen Tarif kann ich Anfragedaten der letzten 24 Stunden einsehen. Für interne Protokolle und Sicherungskopien gelten eigene Löschzyklen von Netlify. Deren genaue Dauer wird noch geklärt.")}</p>
         <p>Der Anbieter kann Unterauftragnehmer einsetzen und Daten auch außerhalb des
           Europäischen Wirtschaftsraums verarbeiten, insbesondere in den USA.
-          {" "}{process.env.HOST_TRANSFERS || "Welche Garantien im konkreten Fall gelten, wird noch geprüft."}
+          {" "}{process.env.HOST_TRANSFERS || (process.env.VERCEL === "1"
+            ? "Welche Garantien im konkreten Fall gelten, wird noch geprüft."
+            : "Für Übermittlungen an Netlify in den USA sieht Abschnitt 14 des Vertrags zur Auftragsverarbeitung vorrangig das EU-US Data Privacy Framework vor. Soweit dieser Rahmen nicht greift, sieht der Vertrag die Standardvertragsklauseln der Europäischen Kommission vor.")}
           {" "}<a href={host.terms} rel="noreferrer">Informationen zur Auftragsverarbeitung bei {host.name}</a>.
           Eine Kopie der geltenden Garantien kannst du über die oben genannte Adresse anfordern.</p>
       </section>
+      {process.env.VERCEL !== "1" && (
+        <section>
+          <h2>Besucherstatistik mit Netlify Web Analytics</h2>
+          <p>Netlify wertet die Anfragen an seine Server aus und zeigt mir zusammengefasste
+            Statistiken zu Besuchen und Seitenaufrufen. Um Besuche innerhalb eines Zeitraums
+            zu zählen, unterscheidet Netlify IP-Adressen. Für diese Auswertung setzt
+            Netlify laut eigenen Angaben keine Analyse-Cookies ein.</p>
+          <p>Ich nutze die Statistik, um zu erkennen, welche Inhalte gefragt sind und wo
+            Seitenaufrufe fehlschlagen. Auf dieses berechtigte Interesse stütze ich die
+            Verarbeitung gemäß Art. 6 Abs. 1 Buchst. f DSGVO. Informationen zum Widerspruch
+            findest du unter „Deine Rechte“. Mehr zur
+            {" "}<a href="https://docs.netlify.com/manage/monitoring/web-analytics/how-web-analytics-works/" rel="noreferrer">Funktionsweise der Statistik</a>.</p>
+        </section>
+      )}
       <section>
         <h2>Büchersuche und Produktvorschau</h2>
         <p>Die Suche filtert die Bücher direkt in deinem Browser. Deine Suchbegriffe werden
