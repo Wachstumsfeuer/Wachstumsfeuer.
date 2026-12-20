@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { books, getBook } from "@/data/books";
+import { books, getBook, type Book } from "@/data/books";
 
 type BookPageProps = { params: Promise<{ slug: string }> };
+
+function getAffiliateLink({ affiliate }: Book) {
+  const shop = affiliate?.shop.trim();
+  const url = affiliate?.url.trim();
+  if (!shop || !url || !url.startsWith("https://")) return;
+  try {
+    const target = new URL(url);
+    if (target.username || target.password) return;
+    return { shop, url };
+  } catch {
+    return;
+  }
+}
 
 export function generateStaticParams() {
   return books.map((book) => ({ slug: book.slug }));
@@ -32,6 +45,8 @@ export default async function BookPage({ params }: BookPageProps) {
   const book = getBook(slug);
 
   if (!book) notFound();
+
+  const affiliate = getAffiliateLink(book);
 
   return (
     <main>
@@ -63,12 +78,22 @@ export default async function BookPage({ params }: BookPageProps) {
             <p className="mt-3 text-lg font-semibold">von {book.author}</p>
             <p className="mt-7 text-lg leading-8 text-black/65">{book.description}</p>
 
-            <a
-              href={book.publisherUrl}
-              className="mt-8 inline-block rounded-full bg-[#244d3e] px-6 py-3 font-bold text-white hover:bg-[#183a2d]"
-            >
-              Buch bei {book.publisher} ansehen <span aria-hidden>→</span>
-            </a>
+            <div className="mt-8">
+              {affiliate && (
+                <p id="affiliate-info" className="mb-3 max-w-md text-sm leading-6 text-[#244d3e]">
+                  <strong>Werbung · Affiliate-Link</strong><br />
+                  Wenn du über diesen Link kaufst, kann ich eine Provision erhalten.
+                </p>
+              )}
+              <a
+                href={affiliate?.url ?? book.publisherUrl}
+                rel={affiliate ? "sponsored" : undefined}
+                aria-describedby={affiliate ? "affiliate-info" : undefined}
+                className="inline-block rounded-full bg-[#244d3e] px-6 py-3 font-bold text-white hover:bg-[#183a2d]"
+              >
+                Buch bei {affiliate?.shop ?? book.publisher} ansehen <span aria-hidden>→</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>

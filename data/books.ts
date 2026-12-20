@@ -11,6 +11,8 @@ export type Book = {
   accent: string;
   publisher: string;
   publisherUrl: string;
+  // Optional je Buch: nur den öffentlichen Partnerlink eintragen, keine Zugangsdaten.
+  affiliate?: { shop: string; url: string };
 };
 
 export const categories: { name: Category; description: string; color: string }[] = [
