@@ -70,6 +70,108 @@ export const books: Book[] = [
     accent: "#c5d8d1",
     publisher: "dtv",
     publisherUrl: "https://www.dtv.de/buch/die-gesetze-der-gewinner"
+  },
+  {
+    slug: "disziplin-die-macht-der-selbstkontrolle",
+    title: "Disziplin – die Macht der Selbstkontrolle",
+    author: "Ryan Holiday",
+    category: "Persönlichkeit",
+    description: "Wann braucht es mehr Einsatz und wann ist es Zeit, aufzuhören? Ryan Holiday erzählt aus dem Leben von Sportlern, Künstlerinnen und Staatsmännern, wie sie sich in Selbstbeherrschung geübt haben.",
+    focus: "Wer früh zum Training will, trifft eine wichtige Entscheidung oft schon am Vorabend. Holiday betrachtet solche alltäglichen Entscheidungen aus der Sicht der Stoiker. Dabei geht es auch darum, die eigenen Grenzen zu erkennen und Maß zu halten.",
+    audience: "Für alle, die sich für stoische Philosophie interessieren und einer guten Gewohnheit einen festen Platz im Alltag geben wollen.",
+    questions: [
+      "Welche Entscheidung am Abend würde dir den nächsten Morgen leichter machen?",
+      "Wann hast du zuletzt aus Ehrgeiz weitergemacht, obwohl du eine Pause gebraucht hättest?",
+      "Wozu könntest du heute Nein sagen, um Zeit für etwas Wichtiges zu haben?"
+    ],
+    accent: "#edb19e",
+    publisher: "FinanzBuch Verlag",
+    publisherUrl: "https://www.m-vg.de/finanzbuchverlag/shop/article/22971-disziplin-die-macht-der-selbstkontrolle-die-vier/"
+  },
+  {
+    slug: "dein-hindernis-ist-dein-weg",
+    title: "Dein Hindernis ist Dein Weg",
+    author: "Ryan Holiday",
+    category: "Persönlichkeit",
+    description: "Eine Absage kann einen ganzen Plan durcheinanderbringen. Ryan Holiday geht der Frage nach, wie sich ausgerechnet an so einem Hindernis eine Fähigkeit trainieren lässt, die uns bisher gefehlt hat.",
+    focus: "Holiday unterscheidet drei Dinge, die wir üben können. Wie deuten wir eine schwierige Lage? Was können wir konkret tun? Und wie gehen wir damit um, wenn sich die Lage trotz aller Anstrengung vorerst nicht ändert?",
+    audience: "Für alle, die mit einem Vorhaben feststecken und anhand historischer Beispiele neue Handlungsmöglichkeiten entdecken möchten.",
+    questions: [
+      "Wie würdest du dein Hindernis beschreiben, wenn du nur die Fakten aufzählst?",
+      "Welchen Teil des Problems kannst du selbst beeinflussen?",
+      "Was könntest du in der Wartezeit lernen, wenn du auf eine Zusage angewiesen bist?"
+    ],
+    accent: "#bfd6e5",
+    publisher: "FinanzBuch Verlag",
+    publisherUrl: "https://www.m-vg.de/finanzbuchverlag/shop/article/15317-dein-hindernis-ist-dein-weg/"
+  },
+  {
+    slug: "denke-nach-und-werde-reich",
+    title: "Denke nach und werde reich",
+    author: "Napoleon Hill",
+    category: "Finanzen",
+    description: "Aus dem Wunsch, mehr Geld zu verdienen, wird bei Napoleon Hill ein konkretes Vorhaben. In 13 Prinzipien beschreibt er, welche Rolle klare Ziele, Fachwissen und die Zusammenarbeit mit anderen dabei spielen.",
+    focus: "Wie genau sieht das Ziel aus? Hill regt dazu an, einen Betrag, einen Zeitpunkt und die eigene Gegenleistung aufzuschreiben. Damit lässt sich prüfen, welche Annahmen hinter dem Plan stecken. Eine Garantie für finanziellen Erfolg gibt es dabei nicht.",
+    audience: "Für alle, die einen Klassiker der Erfolgsliteratur lesen und ein eigenes berufliches oder finanzielles Ziel genauer formulieren möchten.",
+    questions: [
+      "Was möchtest du dir mit dem Geld ermöglichen?",
+      "Für welche deiner Fähigkeiten würde jemand heute schon bezahlen?",
+      "Wen würdest du bitten, deinen Plan auf Schwachstellen zu prüfen?"
+    ],
+    accent: "#e9c66e",
+    publisher: "Penguin",
+    publisherUrl: "https://www.penguin.de/buecher/napoleon-hill-denke-nach-und-werde-reich/buch/9783424202571"
+  },
+  {
+    slug: "wie-der-mensch-denkt-so-lebt-er",
+    title: "Wie der Mensch denkt, so lebt er",
+    author: "James Allen",
+    category: "Persönlichkeit",
+    description: "James Allen vergleicht den eigenen Geist mit einem Garten. Was dort wächst, hängt auch davon ab, welchen Gedanken wir immer wieder Aufmerksamkeit schenken. Sein kurzer Essay erschien erstmals 1903.",
+    focus: "Wer vor einer schwierigen Aufgabe denkt „Das kann ich sowieso nicht“, fängt vielleicht gar nicht erst an. An solchen Momenten lässt sich Allens Idee untersuchen, dass wiederkehrende Gedanken mit der Zeit unser Handeln prägen.",
+    audience: "Für alle, die gern kurze philosophische Texte lesen und ihrem inneren Dialog genauer zuhören möchten.",
+    questions: [
+      "Welcher Satz geht dir durch den Kopf, wenn dir ein Fehler passiert?",
+      "Wie würdest du in derselben Situation mit einem guten Freund sprechen?",
+      "Was würdest du anders machen, wenn du dir selbst so antwortest?"
+    ],
+    accent: "#d0dbaa",
+    publisher: "mvg Verlag",
+    publisherUrl: "https://www.m-vg.de/mvg/shop/article/13431-wie-der-mensch-denkt-so-lebt-er/"
+  },
+  {
+    slug: "the-secret",
+    title: "The Secret – Das Geheimnis",
+    author: "Rhonda Byrne",
+    category: "Persönlichkeit",
+    description: "Rhonda Byrne stellt das sogenannte Gesetz der Anziehung vor. Sie vertritt die spirituelle Vorstellung, dass Menschen durch ihre Gedanken bestimmte Ereignisse in ihr Leben ziehen können.",
+    focus: "Byrne schlägt vor, sich einen Wunsch möglichst anschaulich vorzustellen und aufzuschreiben, wofür man dankbar ist. Wer das ausprobiert, kann beobachten, ob sich die eigene Aufmerksamkeit verändert. Dass Gedanken allein äußere Ereignisse bewirken, ist wissenschaftlich nicht belegt.",
+    audience: "Für alle, die sich für spirituelle Sichtweisen auf Wünsche und Dankbarkeit interessieren und Byrnes Ideen kritisch erkunden möchten.",
+    questions: [
+      "Wie würde ein gewöhnlicher Dienstag aussehen, wenn dein Wunsch in Erfüllung ginge?",
+      "Was ist heute gut gelaufen, das du sonst leicht übersehen hättest?",
+      "Welche konkrete Handlung könnte dich deinem Wunsch näherbringen?"
+    ],
+    accent: "#e3c2d2",
+    publisher: "Penguin",
+    publisherUrl: "https://www.penguin.de/buecher/rhonda-byrne-the-secret-das-geheimnis/buch/9783442337903"
+  },
+  {
+    slug: "jeden-tag-einen-schritt",
+    title: "Jeden Tag einen Schritt",
+    author: "Philip Hopf und Kiarash Hossainpour",
+    category: "Persönlichkeit",
+    description: "Philip Hopf und Kiarash Hossainpour, bekannt als Hoss & Hopf, haben kurze Gedanken für ein ganzes Jahr gesammelt. Die Themen reichen von Selbstdisziplin bis zum Umgang mit Geld.",
+    focus: "Das Buch lässt sich gut in kleinen Portionen lesen. Greif morgens einen Gedanken heraus und überlege, bei welcher Gelegenheit du ihn heute ausprobieren kannst. Abends kannst du festhalten, was daraus geworden ist.",
+    audience: "Für alle, die morgens ein paar Minuten Zeit haben und lieber jeden Tag eine Idee ausprobieren als ein langes Kapitel am Stück lesen.",
+    questions: [
+      "Welcher Gedanke aus der heutigen Lektüre hat dich überrascht?",
+      "Bei welcher Entscheidung könntest du ihn heute ausprobieren?",
+      "Welche Idee der letzten sieben Tage möchtest du auch nächste Woche verfolgen?"
+    ],
+    accent: "#a9d8c4",
+    publisher: "Next Level Verlag",
+    publisherUrl: "https://www.next-level-verlag.de/products/jeden-tag-einen-schritt"
   }
 ];
 
