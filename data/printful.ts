@@ -8,6 +8,7 @@ const keys = {
 };
 
 type Variant = {
+  name?: string;
   synced?: boolean;
   is_ignored?: boolean;
   availability_status?: string;
@@ -27,15 +28,18 @@ export function optionsFor(data: Detail, id: string) {
   for (const v of data.sync_variants) {
     if (v.synced !== true || v.is_ignored ||
         (v.availability_status && v.availability_status !== "active")) continue;
-    const match = v.product?.name?.match(/\(([^()/]+)\s*\/\s*([^()/]+)\)$/);
+    const match = v.product?.name?.match(/\(([^()/]+)\s*\/\s*([^()/]+)\)$/)
+      ?? v.name?.match(/\/\s*([^/]+)\/\s*([^/]+)$/);
     const color = (v.color || match?.[1])?.trim();
     const size = (v.size || match?.[2])?.trim();
     if (!color || !size) continue;
-    const label = color.toLowerCase() === "black" ? "Schwarz" : color;
+    if (!/^(black|schwarz)$/i.test(color)) continue;
+    const label = "Schwarz";
     if (!groups.has(label)) groups.set(label, new Set());
     groups.get(label)!.add(size);
   }
-  return Array.from(groups, ([color, sizes]) => ({ color, sizes: [...sizes] }));
+  const order = ["XS","S","M","L","XL","2XL","3XL","4XL","5XL"];
+  return Array.from(groups, ([color, sizes]) => ({ color, sizes: [...sizes].sort((a,b) => order.indexOf(a) - order.indexOf(b)) }));
 }
 
 // Server-only during static generation. Never send the token or raw print files to the browser.
@@ -46,6 +50,7 @@ function detail(id: string, token: string): Promise<Detail> {
       signal: AbortSignal.timeout(8000),
     }, res => {
       if (res.statusCode !== 200) {
+        console.warn("Printful HTTP", res.statusCode);
         res.resume();
         return reject(new Error("Printful request failed"));
       }
@@ -67,12 +72,15 @@ function detail(id: string, token: string): Promise<Detail> {
 export async function printfulOptions(kind: Product["kind"]) {
   const token = process.env.PRINTFUL_TOKEN?.trim();
   const id = process.env[keys[kind]]?.trim();
-  if (!token && !id) return [];
+  if (!token || token === "disabled") return [];
   if (token && id && /^[1-9]\d*$/.test(id) &&
       Object.values(keys).filter(key => process.env[key]?.trim() === id).length === 1) {
     try {
       const groups = optionsFor(await detail(id, token), id);
-      if (groups.length) return groups;
+      if (groups.length) {
+        console.log("Printful", kind, "Schwarz", groups[0].sizes.join(", "));
+        return groups;
+      }
     } catch { /* Leave the preview available during API outages. */ }
   }
   console.warn("Printful: keine bestätigten Varianten für " + kind + ". Token und " + keys[kind] + " prüfen.");
