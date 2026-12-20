@@ -1,4 +1,5 @@
 import { get } from "node:https";
+import { sizesFor } from "./shop";
 import type { Product } from "./products";
 
 const keys = {
@@ -38,8 +39,7 @@ export function optionsFor(data: Detail, id: string) {
     if (!groups.has(label)) groups.set(label, new Set());
     groups.get(label)!.add(size);
   }
-  const order = ["XS","S","M","L","XL","2XL","3XL","4XL","5XL"];
-  return Array.from(groups, ([color, sizes]) => ({ color, sizes: [...sizes].sort((a,b) => order.indexOf(a) - order.indexOf(b)) }));
+  return Array.from(groups, ([color, sizes]) => ({ color, sizes: [...sizes] }));
 }
 
 // Server-only during static generation. Never send the token or raw print files to the browser.
@@ -76,7 +76,9 @@ export async function printfulOptions(kind: Product["kind"]) {
   if (token && id && /^[1-9]\d*$/.test(id) &&
       Object.values(keys).filter(key => process.env[key]?.trim() === id).length === 1) {
     try {
-      const groups = optionsFor(await detail(id, token), id);
+      const groups = optionsFor(await detail(id, token), id)
+        .map(({color, sizes}) => ({color, sizes: sizesFor(kind).filter(size => sizes.includes(size))}))
+        .filter(group => group.sizes.length > 0);
       if (groups.length) {
         console.log("Printful", kind, "Schwarz", groups[0].sizes.join(", "));
         return groups;

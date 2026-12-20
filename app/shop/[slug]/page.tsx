@@ -1,4 +1,5 @@
 import { printfulOptions } from "@/data/printful";
+import { priceFor, shippingNote, sizesFor } from "@/data/shop";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
-  const options = await printfulOptions(product.kind);
+  const variants = await printfulOptions(product.kind);
+  const options = variants.length ? variants : [{ color: "Schwarz", sizes: sizesFor(product.kind) }];
   return (
     <main className="px-5 py-12 sm:py-20">
       <div className="mx-auto max-w-6xl">
@@ -30,12 +32,13 @@ export default async function ProductPage({ params }: Props) {
             <p className="text-xs font-bold uppercase tracking-[.2em] text-[#d8613b]">Streetwear / In Vorbereitung</p>
             <h1 className="mt-3 text-5xl font-black uppercase">{product.type}</h1>
             <p className="mt-4 text-xl font-bold">{product.quote}</p>
+            <p className="mt-5 text-3xl font-bold text-[#244d3e]">{priceFor(product.kind)}</p>
+            <p className="mt-1 max-w-md text-sm leading-6 text-black/70">{shippingNote}</p>
             <p className="mt-6 max-w-lg leading-8 text-black/65">{product.description}</p>
             <div className="mt-8 border-y border-black/10 py-5 text-sm leading-7 text-black/70">
               <p className="mb-1"><strong>Motiv:</strong> Digitale Produktvorschau. Der tatsächliche Druck kann leicht abweichen.</p>
-              {options.length ? (
-                <div className="my-4">
-                  <strong>Geplante Varianten bei Printful</strong>
+                <div className="mt-4">
+                  <strong>Geplante Größen</strong>
                   {options.map(({ color, sizes }) => (
                     <div className="mt-2" key={color}>
                       <p>{color}</p>
@@ -45,8 +48,6 @@ export default async function ProductPage({ params }: Props) {
                     </div>
                   ))}
                 </div>
-              ) : <p className="mb-1"><strong>Größen und Farben:</strong> folgen vor dem Verkaufsstart.</p>}
-              <p className="mb-0"><strong>Preis und Versand:</strong> werden vor Verkaufsstart bekannt gegeben.</p>
             </div>
             {product.purchaseUrl ? <a href={product.purchaseUrl} className="mt-8 inline-block rounded-full bg-[#244d3e] px-6 py-3 font-bold text-white">Zum Produkt →</a> : <p className="mt-8 inline-block rounded-full bg-[#eee8dc] px-6 py-3 font-bold">Noch nicht erhältlich</p>}
           </div>
@@ -55,5 +56,3 @@ export default async function ProductPage({ params }: Props) {
     </main>
   );
 }
-
-

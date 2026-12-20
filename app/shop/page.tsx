@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { products } from "@/data/products";
+import { priceFor, shippingNote } from "@/data/shop";
 import { ProductPreview } from "@/components/product-preview";
 
 export const metadata: Metadata = {
@@ -24,11 +25,19 @@ export default function ShopPage() {
           <p className="text-xs font-bold uppercase tracking-[.2em] text-[#d8613b]">In Vorbereitung</p>
           <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">Die erste Kollektion.</h2>
           <p className="mt-5 max-w-2xl leading-7 text-black/65">Drei Ideen, ein gemeinsamer Antrieb. Die Kollektion entsteht gerade – Designs und Produkte sind noch nicht erhältlich.</p>
+          <p className="mt-4 border-l-2 border-[#244d3e] pl-4 text-sm font-semibold leading-6 text-[#244d3e]">{shippingNote}</p>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {products.map((piece) => (
               <article key={piece.type} className="overflow-hidden bg-white">
                 <ProductPreview product={piece} />
-                <div className="p-6"><div className="flex items-center justify-between gap-3"><h3 className="mb-0 text-2xl font-bold">{piece.type}</h3><span className="rounded-full bg-[#eee8dc] px-3 py-1 text-xs font-bold">Coming soon</span></div><p className="mt-3 text-sm leading-6 text-black/60">{piece.detail}</p><Link href={`/shop/${piece.slug}`} className="mt-4 inline-block text-sm font-bold text-[#244d3e] underline">Motiv ansehen →</Link></div>
+                <div className="p-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="mb-0 text-2xl font-bold">{piece.type}</h3>
+                    <span className="text-xl font-bold text-[#244d3e]">{priceFor(piece.kind)}</span>
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-black/60">{piece.detail}</p>
+                  <Link href={`/shop/${piece.slug}`} className="mt-4 inline-block text-sm font-bold text-[#244d3e] underline">Motiv und Größen ansehen →</Link>
+                </div>
               </article>
             ))}
           </div>
@@ -38,4 +47,3 @@ export default function ShopPage() {
     </main>
   );
 }
-
