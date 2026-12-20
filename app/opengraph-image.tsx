@@ -7,7 +7,7 @@ export default function OpenGraphImage() {
       <div style={{ display: "flex", fontFamily: "sans-serif", fontSize: 28, fontWeight: 700 }}><span>wachstums</span><span style={{ color: "#c7e76c" }}>feuer</span></div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 78, lineHeight: 1, fontWeight: 700 }}><span>Bücher, die dich</span><span>weiterbringen.</span></div>
-        <div style={{ display: "flex", marginTop: 25, fontFamily: "sans-serif", fontSize: 28, color: "#c7e76c" }}>Persönlichkeit · Finanzen · Psychologie · Gewohnheiten</div>
+        <div style={{ display: "flex", marginTop: 25, fontFamily: "sans-serif", fontSize: 28, color: "#c7e76c" }}>Selbst gelesen · Persönlichkeit und Finanzen</div>
       </div>
     </div>, size
   );

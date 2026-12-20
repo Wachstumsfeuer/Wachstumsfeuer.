@@ -1,14 +1,78 @@
-export type Category = "Persönlichkeit" | "Finanzen" | "Unternehmertum" | "Psychologie" | "Gewohnheiten";
-export type Book = { slug: string; title: string; author: string; category: Category; description: string; recommendation: string; insights: string[]; audience: string; accent: string; popular?: boolean };
+export type Category = "Persönlichkeit" | "Finanzen";
+export type Book = {
+  slug: string;
+  title: string;
+  author: string;
+  category: Category;
+  description: string;
+  focus: string;
+  questions: string[];
+  audience: string;
+  accent: string;
+  publisher: string;
+  publisherUrl: string;
+};
+
 export const categories: { name: Category; description: string; color: string }[] = [
-  { name: "Persönlichkeit", description: "Klarer denken, mutiger handeln.", color: "#ead4b4" }, { name: "Finanzen", description: "Geld verstehen, Freiheit gestalten.", color: "#c7e76c" }, { name: "Unternehmertum", description: "Ideen in Wirkung verwandeln.", color: "#dd9d79" }, { name: "Psychologie", description: "Menschen und Muster besser lesen.", color: "#c5d8d1" }, { name: "Gewohnheiten", description: "Kleine Schritte, große Veränderung.", color: "#e6b1a5" }
+  { name: "Persönlichkeit", description: "Wie gelingt ein Neuanfang? Was hilft dabei, dranzubleiben?", color: "#ead4b4" },
+  { name: "Finanzen", description: "Wie möchtest du deine Zeit und dein Geld einsetzen?", color: "#c7e76c" },
 ];
+
+// Nur vollständig gelesene oder gehörte Bücher aufnehmen.
 export const books: Book[] = [
-  { slug: "die-1-prozent-methode", title: "Die 1%-Methode", author: "James Clear", category: "Gewohnheiten", description: "Ein praktischer Leitfaden dafür, wie winzige Verhaltensänderungen über Zeit bemerkenswerte Resultate schaffen.", recommendation: "Mein Standardtipp für alle, die weniger auf Motivation und mehr auf ein tragfähiges System setzen wollen.", insights: ["Identität formt Gewohnheiten nachhaltiger als Ziele.", "Mache gute Gewohnheiten sichtbar, leicht und attraktiv.", "Kleine Verbesserungen entfalten sich durch Wiederholung."], audience: "Für Menschen, die endlich ins Tun kommen und Routinen aufbauen möchten.", accent: "#e6b1a5", popular: true },
-  { slug: "der-psychologie-des-geldes", title: "Die Psychologie des Geldes", author: "Morgan Housel", category: "Finanzen", description: "Warum unser Umgang mit Geld weniger mit Rechenkunst als mit Erfahrung, Geduld und Verhalten zu tun hat.", recommendation: "Ein warmherziges, kluges Buch, das finanzielle Entscheidungen menschlich erklärt – ohne erhobenen Zeigefinger.", insights: ["Finanzieller Erfolg ist vor allem Verhalten.", "Genug zu kennen ist ein unterschätzter Reichtum.", "Zeit ist der stärkste Hebel beim Vermögensaufbau."], audience: "Für alle, die ein entspannteres und langfristigeres Verhältnis zu Geld entwickeln wollen.", accent: "#c7e76c", popular: true },
-  { slug: "die-6-entscheidungen", title: "Die 6 Entscheidungen", author: "Svenja Hofert", category: "Persönlichkeit", description: "Ein Impulsbuch über bewusste Richtungswechsel, Verantwortung und den Mut, die eigene Entwicklung zu gestalten.", recommendation: "Besonders hilfreich, wenn du an einer Weggabelung stehst und neue Klarheit suchst.", insights: ["Klarheit entsteht durch Entscheidungen.", "Entwicklung braucht Selbstverantwortung.", "Der nächste kleine Schritt zählt."], audience: "Für Neugierige, die ihr Leben aktiv statt zufällig gestalten möchten.", accent: "#ead4b4" },
-  { slug: "thinking-fast-and-slow", title: "Schnelles Denken, langsames Denken", author: "Daniel Kahneman", category: "Psychologie", description: "Ein faszinierender Blick auf die zwei Systeme unseres Denkens und ihre typischen Denkfehler.", recommendation: "Anspruchsvoll, aber lohnend: Dieses Buch verändert, wie du Urteile und Entscheidungen wahrnimmst.", insights: ["Intuition ist nützlich, aber fehleranfällig.", "Unser Gehirn liebt einfache Geschichten.", "Bewusstes Denken hilft bei wichtigen Entscheidungen."], audience: "Für Menschen, die Entscheidungen besser verstehen und reflektierter treffen wollen.", accent: "#c5d8d1", popular: true },
-  { slug: "the-lean-startup", title: "The Lean Startup", author: "Eric Ries", category: "Unternehmertum", description: "Ein Ansatz, um Ideen schnell zu testen, aus Feedback zu lernen und mit weniger Risiko bessere Produkte zu entwickeln.", recommendation: "Kein klassisches Gründer-Märchen, sondern ein praktischer Denkrahmen für Lernen unter Unsicherheit.", insights: ["Baue, messe, lerne – in kurzen Zyklen.", "Annahmen müssen überprüft werden.", "Lernen ist der Fortschrittsmaßstab."], audience: "Für Gründer:innen, Selbstständige und alle, die Ideen in die Welt bringen wollen.", accent: "#dd9d79" },
-  { slug: "essentialismus", title: "Essentialismus", author: "Greg McKeown", category: "Persönlichkeit", description: "Eine Einladung, weniger, aber das Richtige zu tun – mit voller Absicht und klarer Priorität.", recommendation: "Ein wohltuendes Gegengewicht zu permanenter Betriebsamkeit und eine Erinnerung an echte Konzentration.", insights: ["Fast alles ist unwichtig.", "Ein klares Nein schafft Raum für ein echtes Ja.", "Prioritäten brauchen Schutz."], audience: "Für alle, die sich verzettelt fühlen und wieder Fokus finden möchten.", accent: "#ead4b4" }
+  {
+    slug: "unzerstoerbar",
+    title: "Unzerstörbar",
+    author: "Jürgen Höller",
+    category: "Persönlichkeit",
+    description: "Wie fängt man wieder an, wenn das eigene Unternehmen scheitert? Jürgen Höller erzählt von seinem Aufstieg, seiner Insolvenz und dem Weg zurück in die Selbstständigkeit.",
+    focus: "Höller blickt auf Entscheidungen zurück, die sein Leben verändert haben. Wann lohnt es sich, an einem Ziel festzuhalten, und wann muss sich der Weg dorthin ändern?",
+    audience: "Für alle, die nach einem Rückschlag wieder Fuß fassen möchten und dafür eine persönliche Geschichte suchen.",
+    questions: [
+      "Welche Fähigkeit ist dir nach einem Rückschlag geblieben?",
+      "Welche Entscheidung würdest du mit deinem heutigen Wissen anders treffen?",
+      "Wen könntest du um Hilfe beim nächsten Schritt bitten?"
+    ],
+    accent: "#ead4b4",
+    publisher: "Next Level Verlag",
+    publisherUrl: "https://www.next-level-verlag.de/products/unzerstorbar-die-kunst-niemals-aufzugeben-mentale-starke-disziplin-comeback-mindset-fur-sieger"
+  },
+  {
+    slug: "lebe-ein-reiches-leben-statt-reich-zu-sterben",
+    title: "Lebe ein reiches Leben, statt reich zu sterben",
+    author: "Bill Perkins",
+    category: "Finanzen",
+    description: "Eine Reise mit Freunden, ein Jahr in Teilzeit, mehr Zeit für die Familie – wann ist der richtige Moment dafür? Bill Perkins betrachtet Geld zusammen mit der Zeit und der Energie, die uns in verschiedenen Lebensphasen zur Verfügung stehen.",
+    focus: "Eine Bergtour kannst du dir vielleicht in zwanzig Jahren leichter leisten. Ob deine Freunde dann mitkommen können und du selbst noch fit genug bist, ist eine andere Frage. Perkins regt dazu an, solche Zeitfenster beim Sparen mitzudenken.",
+    audience: "Für alle, die gern vorsorgen und sich fragen, welche Erlebnisse sie schon heute bewusst einplanen wollen.",
+    questions: [
+      "Welche Erinnerung ist dir das Geld, das du damals ausgegeben hast, heute noch wert?",
+      "Für welches Erlebnis könnte das Zeitfenster kleiner sein, als du denkst?",
+      "Was könntest du dieses Jahr mit einem Menschen unternehmen, der dir wichtig ist?"
+    ],
+    accent: "#c7e76c",
+    publisher: "FinanzBuch Verlag",
+    publisherUrl: "https://www.m-vg.de/finanzbuchverlag/shop/article/17899-lebe-ein-reiches-leben-statt-reich-zu-sterben/"
+  },
+  {
+    slug: "die-gesetze-der-gewinner",
+    title: "Die Gesetze der Gewinner",
+    author: "Bodo Schäfer",
+    category: "Persönlichkeit",
+    description: "Bodo Schäfer hat 30 Strategien für persönliche und berufliche Ziele zu einem Monatsprogramm zusammengestellt. Jedes Kapitel verbindet einen Grundgedanken mit einer Übung für den Alltag.",
+    focus: "Das Buch lässt sich über einen Monat hinweg als Arbeitsbuch lesen. Wer täglich eine Aufgabe ausprobiert und kurz festhält, was dabei passiert, kann am Ende vergleichen, welche Übungen im eigenen Alltag funktionieren.",
+    audience: "Für alle, die ein konkretes Vorhaben haben und gern mit kurzen, regelmäßigen Aufgaben arbeiten.",
+    questions: [
+      "Woran würdest du in 30 Tagen merken, dass du deinem Ziel näher bist?",
+      "Welche Aufgabe schiebst du immer wieder auf, obwohl sie nur wenige Minuten dauert?",
+      "Welche Übung möchtest du nach dem ersten Monat beibehalten?"
+    ],
+    accent: "#c5d8d1",
+    publisher: "dtv",
+    publisherUrl: "https://www.dtv.de/buch/die-gesetze-der-gewinner"
+  }
 ];
-export function getBook(slug: string) { return books.find((book) => book.slug === slug); }
+
+export function getBook(slug: string) {
+  return books.find(book => book.slug === slug);
+}
