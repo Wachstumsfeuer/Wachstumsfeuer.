@@ -35,10 +35,10 @@ export function Collection() {
               src={pic.src} alt={pic.alt}
               className={"aspect-square w-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]" + (pic.worn ? "" : " p-[10%]")}/>
             <span aria-hidden="true" className="absolute left-3 top-3 rounded-full bg-[#f8f6f0]/90 px-2.5 py-1 font-mono text-xs">0{i+1}</span>
-            {pic.generated && <AiLabel />}
             <span aria-hidden="true" className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-xl group-hover:bg-[#c7e76c]">↗</span>
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><h3 className="text-2xl font-bold">{p.type}</h3><strong>{priceFor(p.kind)}</strong></div>
+          {pic.generated && <div className="pt-1.5" aria-hidden="true"><AiLabel /></div>}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-2xl font-bold">{p.type}</h3><strong>{priceFor(p.kind)}</strong></div>
           <p className="pt-1 text-sm font-bold">{p.quote}</p>
           <p className="flex items-center gap-2 pt-3 text-sm text-black/65"><span className="size-3 rounded-full bg-black"/>Schwarz · {sizesFor(p.kind)[0]} – 2XL</p>
         </Link>;
