@@ -33,7 +33,7 @@ function save(items: Item[]) {
   listeners.forEach(fn => fn());
 }
 function useItems() { return useSyncExternalStore(subscribe, read, () => empty); }
-const primary = "block w-full rounded-full bg-[#244d3e] px-5 py-3 text-center font-bold text-white disabled:opacity-50 enabled:cursor-pointer";
+const primary = "block w-full rounded-full bg-[#244d3e] px-5 py-3 text-center font-bold text-white disabled:bg-[#dfe3dd] disabled:text-[#354339] enabled:cursor-pointer enabled:hover:bg-[#15201c]";
 export function BasketLink() {
   const count = useItems().reduce((sum, item) => sum + item.qty, 0);
   return <Link href="/warenkorb" className="rounded-full bg-[#e6efcc] px-3 py-2 font-bold">Warenkorb ({count})</Link>;
@@ -55,9 +55,9 @@ export function AddItem({ slug, sizes }: { slug: string; sizes: string[] }) {
     <fieldset><legend className="mb-2 font-bold">Schwarz · Größe wählen</legend>
       <div className="mb-4 flex flex-wrap gap-2">{sizes.map(s =>
         <button key={s} aria-pressed={size === s} onClick={() => {choose(s); confirm(false);}}
-          className="min-w-11 cursor-pointer rounded-lg border border-black/20 px-3 py-2 font-bold aria-pressed:bg-[#15201c] aria-pressed:text-white">{s}</button>)}</div>
+          className="min-h-11 min-w-11 cursor-pointer hover:border-black rounded-lg border border-black/20 px-3 py-2 font-bold aria-pressed:bg-[#15201c] aria-pressed:text-white">{s}</button>)}</div>
     </fieldset>
-    <button className={primary} disabled={!size || full} onClick={add}>{full ? "Maximal 10 pro Größe" : "In den Warenkorb"}</button>
+    <button className={primary} disabled={!size || full} onClick={add}>{full ? "Maximal 10 pro Größe" : !size ? "Bitte Größe wählen" : "In den Warenkorb"}</button>
     <div role="status">{added && <p className="mt-3 text-center">Größe {size} hinzugefügt. <Link className="font-bold underline" href="/warenkorb">Zum Warenkorb →</Link></p>}</div>
   </div>;
 }
@@ -81,15 +81,16 @@ export function Basket({enabled}: {enabled: boolean}) {
     setBusy(false);
   }
   const shop = <Link className="inline-block py-5 font-bold underline" href="/shop#kollektion">← Zur Kollektion</Link>;
-  if (!items.length) return <div><p>Dein Warenkorb ist noch leer.</p>{shop}</div>;
+  if (!items.length) return <div><p>Dein Warenkorb ist noch leer.</p><p className="mt-3 text-sm text-black/65">Wähle in der Kollektion ein Motiv und deine Größe aus.</p>{shop}</div>;
   return <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_1fr]">
     <div>{lines.map(({id, product, size, qty, price}, i) =>
       <article key={id} className="flex items-start gap-4 border-t border-black/15 py-6">
-        <Image src={"/mockups/" + product.kind + "-front.webp"} alt="" width={128} height={128} className="w-20 rounded-lg bg-[#e9e7e1] sm:w-32"/>
+        <Image src={"/mockups/" + product.kind + (product.back ? "-back.webp" : "-front.webp")} alt="" width={128} height={128} className="w-20 rounded-lg bg-[#e9e7e1] sm:w-32"/>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap justify-between gap-2 font-bold">
             <Link href={"/shop/" + product.slug}>{product.type}</Link><span>{money(price * qty)}</span>
           </div>
+          <p className="mt-1 text-xs font-bold">{product.quote}</p>
           <p className="my-2 text-sm text-black/65">Schwarz · {size} · {money(price)} pro Stück</p>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-full border border-black/20">
@@ -106,7 +107,7 @@ export function Basket({enabled}: {enabled: boolean}) {
       <div aria-live="polite">
         <p className="flex justify-between">Warenwert <span>{money(subtotal)}</span></p>
         <p className="mt-2 flex justify-between">Versand in Deutschland <span>{shipping ? money(shipping) : "Gratis"}</span></p>
-        <p className="my-4 rounded-lg bg-[#e6efcc] p-3 text-sm">{shipping ? "Noch " + money(freeFrom - subtotal) + " bis zum Gratisversand." : "Du erhältst kostenlosen Versand."}</p>
+        <div className="my-5"><div className="mb-2 h-2 overflow-hidden rounded-full bg-[#ebe9e2]"><div className="h-full rounded-full bg-[#547733] motion-safe:transition-all" style={{width:Math.min(100,subtotal/freeFrom*100)+"%"}} /></div><p className="text-sm text-[#244d3e]">{shipping ? "Noch " + money(freeFrom - subtotal) + " bis zum Gratisversand." : "Du erhältst kostenlosen Versand."}</p></div>
         <p className="mb-6 flex justify-between border-t border-black/15 pt-5 text-xl font-bold">Gesamt <span>{money(total)}</span></p>
       </div>
       <button className={primary} disabled={!enabled || busy} onClick={pay}>{busy ? "Weiter zu Stripe …" : enabled ? "Zur Stripe-Testkasse" : "Testkasse in Vorbereitung"}</button>

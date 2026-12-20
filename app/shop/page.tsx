@@ -1,49 +1,52 @@
-import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { products } from "@/data/products";
-import { priceFor, shippingNote } from "@/data/shop";
-import { ProductPreview } from "@/components/product-preview";
+import { priceFor, sizesFor } from "@/data/shop";
 
-export const metadata: Metadata = {
-  title: "Streetwear",
-  description: "Die kommende Wachstumsfeuer Kollektion: Shirts, Hoodies und Tanktops für deinen Weg.",
+export const metadata = {
+  title: "Streetwear – Kollektion 01",
+  description: "Schwarze Unisex-Streetwear von Wachstumsfeuer. Entdecke T-Shirt, Hoodie und Tanktop mit weißen Prints.",
 };
 
 export default function ShopPage() {
-  return (
-    <main>
-      <section className="bg-[#171b19] px-5 py-20 text-[#f8f6f0] sm:py-28">
-        <div className="mx-auto max-w-6xl">
-          <p className="mb-6 text-xs font-bold uppercase tracking-[.25em] text-[#c7e76c]">Wachstumsfeuer / Streetwear</p>
-          <h1 className="max-w-4xl text-5xl font-black uppercase leading-[.95] tracking-tight sm:text-7xl">Trag, wofür du stehst.</h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-white/70">Für deinen Weg. Für deine Ziele. Für die Arbeit, die niemand sieht.</p>
-          <a href="#kollektion" className="mt-8 inline-block rounded-full bg-[#c7e76c] px-6 py-3 font-bold text-[#15201c]">Kollektion entdecken ↓</a>
+  const hoodie = products.find(p => p.kind === "hoodie")!;
+  return <main>
+    <section className="relative overflow-hidden bg-[#172e26] text-[#faf9f2]">
+      <div className="mx-auto grid max-w-6xl items-center px-5 md:grid-cols-2">
+        <div className="relative z-10 pt-10 md:py-16">
+          <p className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-[#c7e76c]"><span className="h-px w-9 bg-current"/>Streetwear / Kollektion 01</p>
+          <h1 className="mb-5 text-[clamp(2.6rem,6.6vw,5.6rem)] font-black uppercase leading-[.94] tracking-[-.065em]">Trag, wofür<br/>du <em className="text-[#c7e76c]">stehst.</em></h1>
+          <p className="mt-5 max-w-sm leading-6 text-white/80">Schwarz mit weißem Print. Drei Unisex-Styles für den Alltag und das Training.</p>
+          <a href="#kollektion" className="mt-7 inline-flex items-center gap-6 rounded-full bg-[#c7e76c] px-6 py-3 text-sm font-bold hover:bg-white" style={{color:"#15201c"}}>Kollektion ansehen <span aria-hidden="true">↓</span></a>
         </div>
-      </section>
-      <section id="kollektion" className="px-5 py-20">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-[#d8613b]">In Vorbereitung</p>
-          <h2 className="mt-3 text-4xl font-black uppercase sm:text-5xl">Die erste Kollektion.</h2>
-          <p className="mt-5 max-w-2xl leading-7 text-black/65">Drei Ideen, ein gemeinsamer Antrieb. Die Kollektion entsteht gerade – Designs und Produkte sind noch nicht erhältlich.</p>
-          <p className="mt-4 border-l-2 border-[#244d3e] pl-4 text-sm font-semibold leading-6 text-[#244d3e]">{shippingNote}</p>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {products.map((piece) => (
-              <article key={piece.type} className="overflow-hidden bg-white">
-                <ProductPreview product={piece} />
-                <div className="p-6">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="mb-0 text-2xl font-bold">{piece.type}</h3>
-                    <span className="text-xl font-bold text-[#244d3e]">{priceFor(piece.kind)}</span>
-                  </div>
-                  <p className="mt-3 text-sm leading-6 text-black/60">{piece.detail}</p>
-                  <Link href={`/shop/${piece.slug}`} className="mt-4 inline-block text-sm font-bold text-[#244d3e] underline">Motiv und Größen ansehen →</Link>
-                </div>
-              </article>
-            ))}
+        <Link href={"/shop/"+hoodie.slug} aria-label="Hoodie Nobody Cares. Just Win. ansehen" className="group relative isolate mx-auto flex aspect-[1.14] w-full max-w-[500px] items-center justify-center">
+          <div className="absolute -z-10 aspect-square w-[72%] rounded-full bg-[#c7e76c]"/>
+          <svg aria-hidden="true" className="pointer-events-none absolute -z-10 w-[145%] opacity-30" viewBox="0 0 640 480" fill="none" stroke="#bfd49d" strokeWidth=".7">
+            {Array.from({length:16},(_,i)=><ellipse key={i} cx="320" cy="240" rx={228+i*9} ry={109+i*8} transform="rotate(-27 320 240)"/>)}
+          </svg>
+          <Image priority width={1000} height={1000} sizes="(max-width: 760px) 84vw, 460px" src="/mockups/hoodie-back.webp" alt="Schwarzer Hoodie mit weißem Rückenprint" className="w-[83%] rotate-[7deg] drop-shadow-2xl motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-0"/>
+        </Link>
+      </div>
+    </section>
+    <section id="kollektion" className="mx-auto max-w-6xl scroll-mt-32 px-5 py-12 md:py-16">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-[#aa4624]">Vorschau · Noch nicht erhältlich</p>
+          <h2 className="text-4xl font-black tracking-[-.055em] sm:text-5xl">Die Kollektion</h2></div>
+        <p className="text-sm text-black/70">Versand in Deutschland 4,90 € · <strong>Gratis ab 69 €</strong></p>
+      </div>
+      <div className="mt-8 grid gap-x-5 gap-y-10 md:grid-cols-3">
+        {products.map((p,i) => <Link key={p.slug} href={"/shop/"+p.slug} className="group block">
+          <div className="relative overflow-hidden rounded-xl bg-[#ebe9e2]">
+            <span className="absolute left-4 top-4 font-mono text-xs text-black/60">0{i+1}</span>
+            <Image width={900} height={900} sizes="(max-width: 767px) 90vw, 360px" src={"/mockups/"+p.kind+(p.back?"-back":"-front")+".webp"} alt={p.type+" · "+(p.back?"Rückseite":"Vorderseite")} className="aspect-square w-full object-contain p-[10%] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"/>
+            <span aria-hidden="true" className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-xl group-hover:bg-[#c7e76c]">↗</span>
           </div>
-        </div>
-      </section>
-      <section className="bg-[#eee8dc] px-5 py-16"><div className="mx-auto max-w-6xl"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#d8613b]">Mehr in Planung</p><h2 className="display mt-3 text-4xl font-bold">Gedanken, die bleiben.</h2><p className="mt-5 max-w-2xl leading-8 text-black/65">Neben Streetwear sind auch Poster und ein eigenes Journal geplant. Hier wächst Schritt für Schritt mehr als eine Kollektion.</p><Link href="/buecher" className="mt-5 inline-block font-bold underline">Bis dahin Bücher entdecken →</Link></div></section>
-    </main>
-  );
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><h3 className="text-2xl font-bold">{p.type}</h3><strong>{priceFor(p.kind)}</strong></div>
+          <p className="mt-1 pt-1 text-sm font-bold">{p.quote}</p>
+          <p className="pt-3 flex items-center gap-2 text-sm text-black/65"><span className="size-3 rounded-full bg-black"/>Schwarz · {sizesFor(p.kind)[0]} – 2XL</p>
+        </Link>)}
+      </div>
+      <div className="mt-14 border-t border-black/15 pt-7 text-sm leading-6 text-black/70">Du kannst schon Größen auswählen und den Warenkorb testen. Die Bilder sind digitale Vorschauen. Der fertige Druck kann leicht abweichen.</div>
+    </section>
+  </main>;
 }

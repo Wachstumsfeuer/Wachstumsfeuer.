@@ -5,7 +5,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, products } from "@/data/products";
-import { ProductPreview } from "@/components/product-preview";
+import { Gallery } from "@/components/garment";
+import { Fit, Description } from "@/components/fit";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,27 +24,20 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
   const variants = await printfulOptions(product.kind);
   const options = variants.length ? variants : [{ color: "Schwarz", sizes: sizesFor(product.kind) }];
-  return (
-    <main className="px-5 py-12 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <Link href="/shop" className="text-sm font-bold text-[#244d3e] underline">← Zurück zur Kollektion</Link>
-        <div className="mt-8 grid gap-10 md:grid-cols-2 md:items-center">
-          <div className="grid gap-3 sm:grid-cols-2"><ProductPreview product={product} />{product.back && <ProductPreview product={product} side="back" />}</div>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-[#d8613b]">Streetwear / In Vorbereitung</p>
-            <h1 className="mt-3 text-5xl font-black uppercase">{product.type}</h1>
-            <p className="mt-4 text-xl font-bold">{product.quote}</p>
-            <p className="mt-5 text-3xl font-bold text-[#244d3e]">{priceFor(product.kind)}</p>
-            <p className="mt-1 max-w-md text-sm leading-6 text-black/70">{shippingNote}</p>
-            <p className="mt-6 max-w-lg leading-8 text-black/65">{product.description}</p>
-            <div className="mt-8 border-y border-black/10 py-5 text-sm leading-7 text-black/70">
-              <p className="mb-1"><strong>Motiv:</strong> Digitale Produktvorschau. Der tatsächliche Druck kann leicht abweichen.</p>
-              <AddItem slug={product.slug} sizes={options[0].sizes} />
-            </div>
-            <p className="mt-4 text-sm">Shop-Vorschau · Kein echter Kauf möglich</p>
-          </div>
-        </div>
+  return <main className="mx-auto max-w-6xl px-5 py-7 sm:py-10">
+    <Link href="/shop#kollektion" className="text-sm font-bold hover:underline">← Zurück zur Kollektion</Link>
+    <div className="mt-6 grid items-start gap-8 md:grid-cols-2 lg:gap-16">
+      <Gallery key={product.slug} product={product}/>
+      <div className="md:py-4">
+        <p className="text-xs font-bold uppercase tracking-[.18em] text-[#aa4624]">Kollektion 01 / Unisex {product.type}</p>
+        <h1 className="pt-4 text-4xl font-black leading-[.98] tracking-[-.05em] lg:text-5xl">{product.quote}</h1>
+        <p className="pt-5 text-2xl font-bold">{priceFor(product.kind)}</p>
+        <p className="pt-1 text-sm leading-6 text-black/65">{shippingNote}</p>
+        <Description kind={product.kind}/>
+        <AddItem key={product.slug} slug={product.slug} sizes={options[0].sizes}/>
+        <p className="pt-3 text-center text-xs text-black/65">Vorschau · Kein echter Kauf möglich</p>
+        <Fit kind={product.kind}/>
       </div>
-    </main>
-  );
+    </div>
+  </main>;
 }
