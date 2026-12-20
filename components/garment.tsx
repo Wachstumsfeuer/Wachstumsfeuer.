@@ -6,14 +6,14 @@ import type { Product } from "@/data/products";
 import { looksFor } from "@/data/looks";
 
 export function Gallery({product}: {product: Product}) {
-  const {worn, flat} = looksFor(product);
-  const pictures = [...worn, ...flat];
+  const {lifestyle, worn, flat} = looksFor(product);
+  const pictures = [...lifestyle, ...worn, ...flat];
   const [selected, select] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const active = pictures[selected];
   const step = (delta: number) => select(i => (i + delta + pictures.length) % pictures.length);
 
-  return <section aria-label="Produktgalerie" onKeyDown={e => {
+  return <section className="min-w-0" aria-label="Produktgalerie" onKeyDown={e => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       step(e.key === "ArrowLeft" ? -1 : 1);
@@ -28,15 +28,15 @@ export function Gallery({product}: {product: Product}) {
     </button>
     <div className="my-3 flex items-center justify-between gap-2 text-sm">
       <p aria-live="polite" className="font-bold">{active.label}</p>
-      <span className="font-mono text-xs text-black/60">{selected + 1} / {pictures.length}</span>
+      <span className="shrink-0 font-mono text-xs text-black/60">{selected + 1} / {pictures.length}</span>
     </div>
-    <div className="flex gap-2 sm:gap-3">
+    <div className="flex items-start gap-2 sm:gap-3" role="group" aria-label="Bild auswählen">
       {pictures.map((pic,i) =>
         <button key={pic.src} aria-pressed={selected === i} aria-label={pic.label}
-          className="aspect-square w-1/4 max-w-24 cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-[#ebe9e2] hover:border-black/40 aria-pressed:border-[#244d3e] aria-pressed:ring-2 aria-pressed:ring-[#c7e76c]"
+          className="aspect-square min-w-0 max-w-24 flex-1 cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-[#ebe9e2] hover:border-black/40 aria-pressed:border-[#244d3e] aria-pressed:ring-2 aria-pressed:ring-[#c7e76c]"
           onClick={() => select(i)}>
           <Image width={120} height={120} sizes="96px" src={pic.src} alt=""
-            className={"aspect-square object-contain" + (pic.worn ? "" : " p-1")}/>
+            className={"aspect-square w-full object-contain" + (pic.worn ? "" : " p-1")}/>
         </button>
       )}
     </div>
@@ -45,7 +45,7 @@ export function Gallery({product}: {product: Product}) {
       onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
       <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-[#f8f6f0] px-3 py-2 text-sm font-bold">
         <p aria-live="polite">{active.label}</p>
-        <button className="min-h-11 cursor-pointer rounded-full px-3 hover:bg-[#ebe9e2]" onClick={() => dialog.current?.close()}>Schließen ×</button>
+        <button className="min-h-11 shrink-0 cursor-pointer rounded-full px-3 hover:bg-[#ebe9e2]" onClick={() => dialog.current?.close()}>Schließen ×</button>
       </div>
       <div className="relative">
         <Image key={active.src} src={active.src} width={1400} height={1400} sizes="(max-width: 1000px) 96vw, 1000px"

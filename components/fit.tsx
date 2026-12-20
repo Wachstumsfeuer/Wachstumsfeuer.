@@ -5,7 +5,7 @@ import {sizesFor} from "@/data/shop";
 const models = {
   shirt: {name:"Gildan 5000", width:18, length:28, fabric:"100 % Baumwolle", text:"Klassischer Rundhalsausschnitt, gerader Schnitt und ein kleiner, zweizeiliger Druck auf der linken Brust."},
   hoodie: {name:"Gildan 18500", width:20, length:27, fabric:"50 % Baumwolle, 50 % Polyester", text:"Weiche Innenseite und Kängurutasche. Vorne sitzt der kleine Wachstumsfeuer-Schriftzug, hinten der große zweizeilige Print."},
-  tank: {name:"Bella + Canvas 3480", width:16.25, length:26, fabric:"100 % Baumwolle", text:"Ärmelloser Schnitt mit breiten Trägern. Der kleine Schriftzug sitzt links auf der Brust, der dreizeilige Print zwischen den Schulterblättern."}
+  tank: {name:"Bella + Canvas 3480", width:16.25, length:26, fabric:"100 % Baumwolle", text:"Ärmelloser Schnitt mit breiten Trägern. Der kleine Schriftzug sitzt links auf der Brust, der zweizeilige Print zwischen den Schulterblättern."}
 };
 function cm(inches:number){return (inches*2.54).toFixed(1).replace(".",",")}
 export function Fit({kind}:{kind:Product["kind"]}) {
