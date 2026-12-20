@@ -16,6 +16,7 @@ export function looksFor(product: Product) {
       alt: product.type + " in Schwarz · " + label,
       label,
       worn,
+      generated: false,
     };
   }
   const lifestyle = [{
@@ -23,6 +24,7 @@ export function looksFor(product: Product) {
     alt: scenes[product.kind] + " · KI-generierte Szene",
     label: "Lifestyle · KI-generierte Szene",
     worn: true,
+    generated: true,
   }];
   const main = product.back ? "back" : "front";
   const worn = [look(main, true), look(product.back ? "front" : "side", true)];

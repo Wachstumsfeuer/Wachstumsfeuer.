@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useRef } from "react";
 import type { Product } from "@/data/products";
 import { looksFor } from "@/data/looks";
+import { AiLabel } from "./ai-label";
 
 export function Gallery({product}: {product: Product}) {
   const {lifestyle, worn, flat} = looksFor(product);
@@ -24,6 +25,7 @@ export function Gallery({product}: {product: Product}) {
       <Image key={active.src} priority={selected === 0} src={active.src} width={1200} height={1200}
         sizes="(max-width: 767px) 90vw, 540px" alt={active.alt}
         className={"aspect-square w-full object-contain" + (active.worn ? "" : " p-[6%]")}/>
+      {active.generated && <AiLabel />}
       <span className="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-white text-2xl" aria-hidden="true">+</span>
     </button>
     <div className="my-3 flex items-center justify-between gap-2 text-sm">
@@ -33,10 +35,11 @@ export function Gallery({product}: {product: Product}) {
     <div className="flex items-start gap-2 sm:gap-3" role="group" aria-label="Bild auswählen">
       {pictures.map((pic,i) =>
         <button key={pic.src} aria-pressed={selected === i} aria-label={pic.label}
-          className="aspect-square min-w-0 max-w-24 flex-1 cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-[#ebe9e2] hover:border-black/40 aria-pressed:border-[#244d3e] aria-pressed:ring-2 aria-pressed:ring-[#c7e76c]"
+          className="relative aspect-square min-w-0 max-w-24 flex-1 cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-[#ebe9e2] hover:border-black/40 aria-pressed:border-[#244d3e] aria-pressed:ring-2 aria-pressed:ring-[#c7e76c]"
           onClick={() => select(i)}>
           <Image width={120} height={120} sizes="96px" src={pic.src} alt=""
             className={"aspect-square w-full object-contain" + (pic.worn ? "" : " p-1")}/>
+          {pic.generated && <AiLabel compact />}
         </button>
       )}
     </div>
@@ -50,6 +53,7 @@ export function Gallery({product}: {product: Product}) {
       <div className="relative">
         <Image key={active.src} src={active.src} width={1400} height={1400} sizes="(max-width: 1000px) 96vw, 1000px"
           alt={active.alt} className="mx-auto w-full object-contain"/>
+        {active.generated && <AiLabel />}
         {[-1,1].map(delta =>
           <button key={delta} aria-label={delta < 0 ? "Vorheriges Bild" : "Nächstes Bild"}
             className={"absolute top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white text-xl shadow-sm hover:bg-[#c7e76c] " + (delta < 0 ? "left-2" : "right-2")}
