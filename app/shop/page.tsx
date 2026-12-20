@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { products } from "@/data/products";
-import { priceFor, sizesFor } from "@/data/shop";
+import { Collection } from "@/components/collection";
 
 export const metadata = {
   title: "Streetwear – Kollektion 01",
@@ -34,18 +34,7 @@ export default function ShopPage() {
           <h2 className="text-4xl font-black tracking-[-.055em] sm:text-5xl">Die Kollektion</h2></div>
         <p className="text-sm text-black/70">Versand in Deutschland 4,90 € · <strong>Gratis ab 69 €</strong></p>
       </div>
-      <div className="mt-8 grid gap-x-5 gap-y-10 md:grid-cols-3">
-        {products.map((p,i) => <Link key={p.slug} href={"/shop/"+p.slug} className="group block">
-          <div className="relative overflow-hidden rounded-xl bg-[#ebe9e2]">
-            <span className="absolute left-4 top-4 font-mono text-xs text-black/60">0{i+1}</span>
-            <Image width={900} height={900} sizes="(max-width: 767px) 90vw, 360px" src={"/mockups/"+p.kind+(p.back?"-back":"-front")+".webp"} alt={p.type+" · "+(p.back?"Rückseite":"Vorderseite")} className="aspect-square w-full object-contain p-[10%] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"/>
-            <span aria-hidden="true" className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-xl group-hover:bg-[#c7e76c]">↗</span>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><h3 className="text-2xl font-bold">{p.type}</h3><strong>{priceFor(p.kind)}</strong></div>
-          <p className="mt-1 pt-1 text-sm font-bold">{p.quote}</p>
-          <p className="pt-3 flex items-center gap-2 text-sm text-black/65"><span className="size-3 rounded-full bg-black"/>Schwarz · {sizesFor(p.kind)[0]} – 2XL</p>
-        </Link>)}
-      </div>
+      <Collection />
       <div className="mt-14 border-t border-black/15 pt-7 text-sm leading-6 text-black/70">Du kannst schon Größen auswählen und den Warenkorb testen. Die Bilder sind digitale Vorschauen. Der fertige Druck kann leicht abweichen.</div>
     </section>
   </main>;

@@ -1,0 +1,41 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { products } from "@/data/products";
+import { priceFor, sizesFor } from "@/data/shop";
+import { looksFor } from "@/data/looks";
+
+export function Collection() {
+  const [onModel, setOnModel] = useState(true);
+  return <>
+    <div role="group" aria-label="Ansicht der Kollektion" className="mt-6 inline-flex rounded-full border border-black/10 bg-[#ebe9e2] p-1">
+      {["Am Model", "Produkt"].map((label, index) =>
+        <button key={label} type="button" aria-pressed={onModel === (index === 0)}
+          onClick={() => setOnModel(index === 0)}
+          className="min-h-10 cursor-pointer rounded-full px-5 text-sm font-bold aria-pressed:bg-[#172e26] aria-pressed:text-white">
+          {label}
+        </button>
+      )}
+    </div>
+    <div className="mt-5 grid gap-x-5 gap-y-10 md:grid-cols-3">
+      {products.map((p, i) => {
+        const { worn, flat } = looksFor(p);
+        const pic = onModel ? worn[0] : flat[0];
+        return <Link key={p.slug} href={"/shop/"+p.slug} className="group block">
+          <div className="relative aspect-square overflow-hidden rounded-xl bg-[#ebe9e2]">
+            <Image key={pic.src} width={1000} height={1000} sizes="(max-width: 767px) 90vw, 360px"
+              src={pic.src} alt={pic.alt}
+              className={"aspect-square w-full object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]" + (onModel ? "" : " p-[10%]")}/>
+            <span aria-hidden="true" className="absolute left-3 top-3 rounded-full bg-[#f8f6f0]/90 px-2.5 py-1 font-mono text-xs">0{i+1}</span>
+            <span aria-hidden="true" className="absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white text-xl group-hover:bg-[#c7e76c]">↗</span>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><h3 className="text-2xl font-bold">{p.type}</h3><strong>{priceFor(p.kind)}</strong></div>
+          <p className="pt-1 text-sm font-bold">{p.quote}</p>
+          <p className="flex items-center gap-2 pt-3 text-sm text-black/65"><span className="size-3 rounded-full bg-black"/>Schwarz · {sizesFor(p.kind)[0]} – 2XL</p>
+        </Link>;
+      })}
+    </div>
+  </>;
+}
