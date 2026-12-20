@@ -1,6 +1,12 @@
 import type { Product } from "./products";
 
-const prices = { shirt: 2490, tank: 3490, hoodie: 5490 };
+export const prices = { shirt: 2490, tank: 3490, hoodie: 5490 };
+export const freeFrom = 6900;
+export const money = (cents: number) => currency.format(cents / 100);
+export function totals(subtotal: number) {
+  const shipping = subtotal && subtotal < freeFrom ? 490 : 0;
+  return { shipping, total: subtotal + shipping };
+}
 const currency = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
 export function priceFor(kind: Product["kind"]) {

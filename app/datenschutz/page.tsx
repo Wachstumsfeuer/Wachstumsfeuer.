@@ -51,7 +51,11 @@ export default function PrivacyPage() {
         <p>Auf den Bücher- und Shopseiten setze ich keine eigenen Werbe-Cookies oder
           Tracking-Pixel ein. Die Büchersuche filtert direkt in deinem Browser. Deine
           Suchbegriffe werden dabei nicht an einen Suchdienst gesendet. Der Shop zeigt
-          eine Vorschau. Bestell- und Zahlungsdaten werden hier nicht erhoben.</p>
+          eine Vorschau. Der Testwarenkorb speichert Artikel, Größe und Menge im
+          Sitzungsspeicher deines Browser-Tabs. Du kannst die Artikel jederzeit entfernen.
+          Beim Start einer Stripe-Testzahlung werden diese Angaben zur Berechnung
+          an den Server und die Artikeldaten mit Preisen und Versand an Stripe übermittelt.
+          Bitte verwende dort nur Testdaten. Es werden keine echten Bestellungen aufgegeben.</p>
         <p>Solange der Zugang geschützt ist, kann Netlify dich vor dem Aufruf zu seiner
           eigenen Anmeldung auf app.netlify.com weiterleiten. Dort können Cookies und
           Browserspeicher zum Einsatz kommen und externe Dienste wie Google reCAPTCHA
