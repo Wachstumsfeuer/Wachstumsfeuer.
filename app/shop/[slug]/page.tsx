@@ -1,3 +1,4 @@
+import { printfulOptions } from "@/data/printful";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
+  const options = await printfulOptions(product.kind);
   return (
     <main className="px-5 py-12 sm:py-20">
       <div className="mx-auto max-w-6xl">
@@ -31,7 +33,19 @@ export default async function ProductPage({ params }: Props) {
             <p className="mt-6 max-w-lg leading-8 text-black/65">{product.description}</p>
             <div className="mt-8 border-y border-black/10 py-5 text-sm leading-7 text-black/70">
               <p className="mb-1"><strong>Motiv:</strong> Digitale Produktvorschau. Der tatsächliche Druck kann leicht abweichen.</p>
-              <p className="mb-1"><strong>Größen und Farben:</strong> werden mit dem Produktionspartner festgelegt.</p>
+              {options.length ? (
+                <div className="my-4">
+                  <strong>Geplante Varianten bei Printful</strong>
+                  {options.map(({ color, sizes }) => (
+                    <div className="mt-2" key={color}>
+                      <p>{color}</p>
+                      <ul className="flex flex-wrap gap-2" aria-label={`Größen in ${color}`}>
+                        {sizes.map(size => <li key={size} className="rounded border border-black/15 px-3">{size}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="mb-1"><strong>Größen und Farben:</strong> folgen vor dem Verkaufsstart.</p>}
               <p className="mb-0"><strong>Preis und Versand:</strong> werden vor Verkaufsstart bekannt gegeben.</p>
             </div>
             {product.purchaseUrl ? <a href={product.purchaseUrl} className="mt-8 inline-block rounded-full bg-[#244d3e] px-6 py-3 font-bold text-white">Zum Produkt →</a> : <p className="mt-8 inline-block rounded-full bg-[#eee8dc] px-6 py-3 font-bold">Noch nicht erhältlich</p>}
@@ -41,4 +55,5 @@ export default async function ProductPage({ params }: Props) {
     </main>
   );
 }
+
 
