@@ -1,3 +1,18 @@
 import Link from "next/link";
 import type { Book } from "@/data/books";
-export function BookCard({ book }: { book: Book }) { return <article className="min-w-0 group"><Link href={`/buecher/${book.slug}`} className="block"><div className="cover book-shadow grain flex flex-col justify-between p-6 transition duration-300 group-hover:-translate-y-1" style={{ backgroundColor: book.accent }}><span className="text-xs font-bold uppercase tracking-[.16em] text-black/55">{book.category}</span><h3 className="display my-4 text-balance text-[clamp(1.5rem,3vw,2rem)] font-bold leading-[1.03] [overflow-wrap:anywhere]">{book.title}</h3><p className="text-sm font-semibold">{book.author}</p></div><div className="pt-5"><p className="text-sm font-bold text-[#244d3e]">{book.category}</p><h3 className="mt-1 text-xl font-bold">{book.title}</h3><p className="mt-1 text-sm text-black/62">{book.author}</p></div></Link></article>; }
+import { BookCover } from "@/components/book-cover";
+
+export function BookCard({ book }: { book: Book }) {
+  return (
+    <article className="min-w-0 group">
+      <Link href={`/buecher/${book.slug}`} className="block">
+        <BookCover slug={book.slug} title={book.title} accent={book.accent} publisher={book.publisher} />
+        <div className="pt-5">
+          <p className="text-sm font-bold text-[#244d3e]">{book.category}</p>
+          <h3 className="mt-1 text-xl font-bold">{book.title}</h3>
+          <p className="mt-1 text-sm text-black/62">{book.author}</p>
+        </div>
+      </Link>
+    </article>
+  );
+}

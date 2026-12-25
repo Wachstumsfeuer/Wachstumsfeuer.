@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BookCover } from "@/components/book-cover";
 import { books, getBook, type Book } from "@/data/books";
 
 type BookPageProps = { params: Promise<{ slug: string }> };
@@ -52,18 +53,7 @@ export default async function BookPage({ params }: BookPageProps) {
     <main>
       <section className="px-5 py-12 sm:py-20">
         <div className="mx-auto grid max-w-5xl gap-12 md:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] md:items-center">
-          <div
-            className="cover book-shadow grain flex min-w-0 flex-col justify-between p-8 sm:p-10"
-            style={{ backgroundColor: book.accent }}
-          >
-            <span className="text-xs font-bold uppercase tracking-[.18em] text-black/55">
-              {book.category}
-            </span>
-            <h1 className="display my-6 text-balance text-[clamp(1.6rem,4vw,2.25rem)] font-bold leading-[1.05] [overflow-wrap:anywhere]">
-              {book.title}
-            </h1>
-            <p className="font-bold">{book.author}</p>
-          </div>
+          <BookCover detail slug={book.slug} title={book.title} accent={book.accent} publisher={book.publisher} />
 
           <div>
             <Link className="text-sm font-semibold text-[#244d3e] underline" href="/buecher">
@@ -72,9 +62,9 @@ export default async function BookPage({ params }: BookPageProps) {
             <p className="mt-9 text-xs font-bold uppercase tracking-[.18em] text-[#d8613b]">
               {book.category}
             </p>
-            <h2 className="display mt-3 text-balance text-4xl font-bold leading-none [overflow-wrap:anywhere] lg:text-5xl">
+            <h1 className="display mt-3 text-balance text-4xl font-bold leading-none [overflow-wrap:anywhere] lg:text-5xl">
               {book.title}
-            </h2>
+            </h1>
             <p className="mt-3 text-lg font-semibold">von {book.author}</p>
             <p className="mt-7 text-lg leading-8 text-black/65">{book.description}</p>
 
