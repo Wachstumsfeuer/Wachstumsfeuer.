@@ -68,9 +68,11 @@ export function PayPalReturn({token}: {token: string}) {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    window.history.replaceState(null, "", "/warenkorb");
     finishTest(token).then(ok => setResult(ok ? "ok" : "error")).catch(() => setResult("error"));
   }, [token]);
+  useEffect(() => {
+    if (result !== "checking") window.history.replaceState(null, "", "/warenkorb");
+  }, [result]);
   return <div className={"mb-6 rounded-xl p-5 " + (result === "error" ? "bg-[#fce6da]" : "bg-[#e6efcc]")} role="status">
     <strong>{result === "checking" ? "PayPal-Testzahlung wird geprüft …" :
       result === "ok" ? "PayPal hat die Testzahlung bestätigt." : "Die Testzahlung konnte nicht bestätigt werden."}</strong>
