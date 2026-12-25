@@ -11,7 +11,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Datenschutzerklärung">
       <p>Diese Hinweise gelten für wachstumsfeuer.de und www.wachstumsfeuer.de.
-        Bei Fragen zum Datenschutz kannst du mir direkt an die oben genannte Adresse schreiben.</p>
+        Die Seite ist eine geschützte Vorschau. Du kannst Bücher entdecken und den
+        Warenkorb ausprobieren. Bestellungen und echte Zahlungen sind derzeit nicht möglich.</p>
 
       <section>
         <h2>Wenn du die Website öffnest</h2>
@@ -24,13 +25,21 @@ export default function PrivacyPage() {
           Abs. 1 Buchst. f DSGVO. Du bist weder gesetzlich noch vertraglich zum Besuch
           verpflichtet. Ohne die erforderlichen Verbindungsdaten kann dein Browser die
           Seiten nicht laden.</p>
-        <p>Im aktuellen Tarif kann ich einzelne Anfragen der letzten 24 Stunden einsehen.
-          Das ist keine Löschfrist für sämtliche Daten bei Netlify. Für interne Protokolle
-          richtet sich die Löschung nach den Aufbewahrungszyklen des jeweiligen Protokolls,
-          für Sicherungskopien nach dem turnusmäßigen Überschreiben der Sicherungen.
-          Diese Ausnahmen gelten auch nach Vertragsende. Abschnitt 12 des
-          {" "}<a href="https://www.netlify.com/pdf/netlify-dpa.pdf" rel="noreferrer">Vertrags zur Auftragsverarbeitung</a>
-          {" "}nennt dafür keine feste Tageszahl. Gesetzliche Aufbewahrungspflichten bleiben unberührt.</p>
+        <p>Netlify nennt im
+          {" "}<a href="https://www.netlify.com/pdf/netlify-dpa.pdf#page=18" rel="noreferrer">Vertrag zur Auftragsverarbeitung</a>
+          {" "}unter „Logging and Monitoring“ folgende Speicherfristen. Die Anzeigedauer
+          in meiner Verwaltungsansicht kann kürzer sein.</p>
+        <ul className="my-3 list-disc space-y-2 pl-5">
+          <li>Verkehrs- und Zugriffsprotokolle des Auslieferungsnetzes bleiben 30 Tage
+            online und bis zu 13 Monate im Archiv.</li>
+          <li>Allgemeine Plattformprotokolle bleiben 90 Tage online und ein Jahr offline.</li>
+          <li>Sicherheits- und Missbrauchsprotokolle bleiben 365 Tage online und bis zu
+            sechs Jahre im Archiv. Das betrifft nicht pauschal jeden Seitenaufruf.</li>
+        </ul>
+        <p>Nach Vertragsende löscht Netlify Kundendaten laut Abschnitt 12 grundsätzlich
+          innerhalb von 90 Tagen. Für Protokolle gelten die genannten Fristen, für
+          Sicherungskopien gilt der reguläre Sicherungszyklus. Gesetzliche
+          Aufbewahrungspflichten bleiben unberührt.</p>
       </section>
 
       <section>
@@ -47,21 +56,65 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>Cookies und geschützter Zugang</h2>
-        <p>Auf den Bücher- und Shopseiten setze ich keine eigenen Werbe-Cookies oder
-          Tracking-Pixel ein. Die Büchersuche filtert direkt in deinem Browser. Deine
-          Suchbegriffe werden dabei nicht an einen Suchdienst gesendet. Der Shop zeigt
-          eine Vorschau. Der Testwarenkorb speichert Artikel, Größe und Menge im
-          Sitzungsspeicher deines Browser-Tabs. Du kannst die Artikel jederzeit entfernen.
-          Beim Start einer Stripe-Testzahlung werden diese Angaben zur Berechnung
-          an den Server und die Artikeldaten mit Preisen und Versand an Stripe übermittelt.
-          Bitte verwende dort nur Testdaten. Es werden keine echten Bestellungen aufgegeben.</p>
+        <h2>Geschützter Zugang und Cookies</h2>
+        <p>Ich verwende auf Wachstumsfeuer keine eigenen Werbe-Cookies oder Tracking-Pixel.</p>
         <p>Solange der Zugang geschützt ist, kann Netlify dich vor dem Aufruf zu seiner
           eigenen Anmeldung auf app.netlify.com weiterleiten. Dort können Cookies und
           Browserspeicher zum Einsatz kommen und externe Dienste wie Google reCAPTCHA
           geladen werden. Informationen zu dieser Anmeldung, den beteiligten Diensten
           und deinen Einstellungen findest du in den
           {" "}<a href="https://www.netlify.com/privacy/" rel="noreferrer">Datenschutzhinweisen von Netlify</a>.</p>
+      </section>
+
+      <section>
+        <h2>Büchersuche und Links zu Verlagen</h2>
+        <p>Die Suche filtert die Bücher direkt in deinem Browser. Deine Suchbegriffe
+          werden dabei nicht an meinen Server oder einen Suchdienst geschickt. Öffnest du
+          eine Kategorie über einen Link, kann die Kategorie Teil der protokollierten
+          Seitenadresse sein.</p>
+        <p>Die Buchcover werden über diese Website ausgeliefert. Erst wenn du dem Link
+          zu einem Verlag folgst, verbindet sich dein Browser mit dessen Website. Dabei
+          erhält der Verlag unter anderem deine IP-Adresse und je nach Browsereinstellung
+          die Herkunftsseite. Dort gelten die Datenschutzhinweise des jeweiligen Verlags.
+          Die aktuellen Buchlinks enthalten keine Affiliate-Kennung.</p>
+      </section>
+
+      <section>
+        <h2>Warenkorb und Produktdaten</h2>
+        <p>Wenn du etwas in den Warenkorb legst, merkt sich dein Browser die Artikelkennung,
+          Größe und Stückzahl im Sitzungsspeicher dieses Tabs (sessionStorage, „wf-cart-v1“).
+          So bleibt deine Auswahl beim Seitenwechsel erhalten. Entfernst du den letzten
+          Artikel, löscht die Website den Eintrag. Ansonsten endet die Speicherung mit der
+          Tab-Sitzung, die dein Browser unter Umständen wiederherstellen kann.</p>
+        <p>Das Speichern und Auslesen ist für den von dir gewünschten Warenkorb erforderlich
+          (§ 25 Abs. 2 Nr. 2 TDDDG). Soweit dabei personenbezogene Daten verarbeitet werden,
+          ist mein berechtigtes Interesse, den Warenkorb in der Vorschau funktionsfähig
+          anzubieten (Art. 6 Abs. 1 Buchst. f DSGVO).</p>
+        <p>Mein Server ruft bei Printful Produktvarianten und Größen ab. Dabei übermittelt
+          er weder deine IP-Adresse noch deinen Warenkorb oder deine Kontaktdaten an Printful.
+          Es wird kein Druckauftrag ausgelöst.</p>
+      </section>
+
+      <section>
+        <h2>Freiwilliger Zahlungstest mit Stripe</h2>
+        <p>Nur wenn die Testfunktion aktiviert ist und du sie ausdrücklich startest,
+          sendet dein Browser die Auswahl an meinen Server. Er berechnet die Summe und
+          übermittelt Artikelbezeichnung, Farbe, Größe, Anzahl, Preise und gegebenenfalls
+          Versandkosten an Stripe Payments Europe, Limited (Irland), um eine Testseite
+          für die Zahlung zu erstellen.</p>
+        <p>Beim Wechsel zu Stripe erhält Stripe auch Verbindungsdaten wie deine IP-Adresse
+          und Browserangaben. Dort kannst du eine E-Mail-Adresse, eine Lieferanschrift
+          und Kartendaten eingeben. <strong>Verwende ausschließlich erfundene Angaben
+          und Testkartendaten.</strong> Die Eingaben gehen direkt an Stripe. Angaben zum
+          Testvorgang können in meinem Stripe-Konto sichtbar sein.</p>
+        <p>Mein berechtigtes Interesse ist es, den Zahlungsablauf vor dem Verkaufsstart
+          zu prüfen und Fehler zu beheben (Art. 6 Abs. 1 Buchst. f DSGVO). Ich lege auf
+          der Website keine Bestelldatenbank an. Die Angaben zum Test benötige ich nur
+          bis zum Abschluss der jeweiligen Funktions- und Fehlerprüfung. Stripe kann
+          Daten darüber hinaus insbesondere zur Sicherheit und zur Erfüllung gesetzlicher
+          Pflichten speichern. Einzelheiten zur Speicherdauer und zu Cookies auf der
+          Zahlungsseite findest du in den
+          {" "}<a href="https://stripe.com/de/privacy" rel="noreferrer">Datenschutzhinweisen von Stripe</a>.</p>
       </section>
 
       <section>
@@ -87,14 +140,14 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>Verarbeitung außerhalb Europas</h2>
-        <p>Netlify und Microsoft können weitere Dienstleister einsetzen und Daten außerhalb
+        <h2>Verarbeitung außerhalb des Europäischen Wirtschaftsraums</h2>
+        <p>Netlify, Microsoft und bei einem Zahlungstest auch Stripe können weitere Dienstleister einsetzen und Daten außerhalb
           des Europäischen Wirtschaftsraums verarbeiten, insbesondere in den USA.
           Für Übermittlungen an Netlify in den USA sieht Abschnitt 14 des oben verlinkten
           Vertrags vorrangig den Angemessenheitsbeschluss der Europäischen Kommission zum
           EU-US Data Privacy Framework vor. Greift dieser Rahmen nicht, sieht der Vertrag
           EU-Standardvertragsklauseln vor.</p>
-        <p>Microsoft nennt für internationale Übermittlungen unter anderem
+        <p>Microsoft und Stripe nennen für internationale Übermittlungen unter anderem
           Angemessenheitsbeschlüsse, das EU-US Data Privacy Framework für erfasste
           US-Empfänger und EU-Standardvertragsklauseln. Einzelheiten stehen in den oben
           verlinkten Datenschutzbestimmungen. Eine Kopie der geltenden Garantien kannst
