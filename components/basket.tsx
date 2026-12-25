@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useSyncExternalStore } from "react";
-import { checkout } from "@/app/warenkorb/checkout";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { checkout, finishTest } from "@/app/warenkorb/checkout";
 import { calculate, type Item } from "@/data/cart";
 import { freeFrom, money } from "@/data/shop";
 
@@ -62,11 +62,32 @@ export function AddItem({ slug, sizes }: { slug: string; sizes: string[] }) {
   </div>;
 }
 
+export function PayPalReturn({token}: {token: string}) {
+  const started = useRef(false);
+  const [result, setResult] = useState<"checking" | "ok" | "error">("checking");
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    window.history.replaceState(null, "", "/warenkorb");
+    finishTest(token).then(ok => setResult(ok ? "ok" : "error")).catch(() => setResult("error"));
+  }, [token]);
+  return <div className={"mb-6 rounded-xl p-5 " + (result === "error" ? "bg-[#fce6da]" : "bg-[#e6efcc]")} role="status">
+    <strong>{result === "checking" ? "PayPal-Testzahlung wird geprüft …" :
+      result === "ok" ? "PayPal hat die Testzahlung bestätigt." : "Die Testzahlung konnte nicht bestätigt werden."}</strong>
+    <p>Es wurde kein Geld abgebucht und keine Bestellung ausgelöst. Dein Testwarenkorb bleibt erhalten.</p>
+  </div>;
+}
+
 export function Basket({enabled}: {enabled: boolean}) {
   const items = useItems();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const {lines, subtotal, shipping, total} = calculate(items);
+  useEffect(() => {
+    const resume = () => setBusy(false);
+    window.addEventListener("pageshow", resume);
+    return () => window.removeEventListener("pageshow", resume);
+  }, []);
   function update(index: number, qty: number) {
     save(items.map((item, i) => i === index ? {...item, qty} : item).filter(item => item.qty > 0));
   }
@@ -110,8 +131,8 @@ export function Basket({enabled}: {enabled: boolean}) {
         <div className="my-5"><div className="mb-2 h-2 overflow-hidden rounded-full bg-[#ebe9e2]"><div className="h-full rounded-full bg-[#547733] motion-safe:transition-all" style={{width:Math.min(100,subtotal/freeFrom*100)+"%"}} /></div><p className="text-sm text-[#244d3e]">{shipping ? "Noch " + money(freeFrom - subtotal) + " bis zum Gratisversand." : "Du erhältst kostenlosen Versand."}</p></div>
         <p className="mb-6 flex justify-between border-t border-black/15 pt-5 text-xl font-bold">Gesamt <span>{money(total)}</span></p>
       </div>
-      <button className={primary} disabled={!enabled || busy} onClick={pay}>{busy ? "Weiter zu Stripe …" : enabled ? "Zur Stripe-Testkasse" : "Testkasse in Vorbereitung"}</button>
-      <p className="mt-3 text-sm text-black/65">Kein echter Kauf. {enabled && "Bei Stripe bitte ausschließlich Testdaten eingeben."}</p>
+      <button className={primary} disabled={!enabled || busy} onClick={pay}>{busy ? "Weiter zur PayPal-Sandbox …" : enabled ? "Mit PayPal testen" : "Testkasse in Vorbereitung"}</button>
+      <p className="mt-3 text-sm text-black/65">Kein echter Kauf oder Versand. {enabled && <>Verwende nur ein PayPal-Sandbox-Käuferkonto. Beim Klick wird ein Testvorgang bei PayPal erstellt. <Link className="underline" href="/datenschutz#paypal">Mehr zum Datenschutz</Link></>}</p>
       {error && <p role="alert">Die Testkasse ist gerade nicht erreichbar. Dein Warenkorb bleibt erhalten.</p>}
     </aside>
   </div>;

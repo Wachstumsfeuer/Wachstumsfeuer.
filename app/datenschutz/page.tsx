@@ -95,26 +95,29 @@ export default function PrivacyPage() {
           Es wird kein Druckauftrag ausgelöst.</p>
       </section>
 
-      <section>
-        <h2>Freiwilliger Zahlungstest mit Stripe</h2>
-        <p>Nur wenn die Testfunktion aktiviert ist und du sie ausdrücklich startest,
-          sendet dein Browser die Auswahl an meinen Server. Er berechnet die Summe und
-          übermittelt Artikelbezeichnung, Farbe, Größe, Anzahl, Preise und gegebenenfalls
-          Versandkosten an Stripe Payments Europe, Limited (Irland), um eine Testseite
-          für die Zahlung zu erstellen.</p>
-        <p>Beim Wechsel zu Stripe erhält Stripe auch Verbindungsdaten wie deine IP-Adresse
-          und Browserangaben. Dort kannst du eine E-Mail-Adresse, eine Lieferanschrift
-          und Kartendaten eingeben. <strong>Verwende ausschließlich erfundene Angaben
-          und Testkartendaten.</strong> Die Eingaben gehen direkt an Stripe. Angaben zum
-          Testvorgang können in meinem Stripe-Konto sichtbar sein.</p>
-        <p>Mein berechtigtes Interesse ist es, den Zahlungsablauf vor dem Verkaufsstart
-          zu prüfen und Fehler zu beheben (Art. 6 Abs. 1 Buchst. f DSGVO). Ich lege auf
-          der Website keine Bestelldatenbank an. Die Angaben zum Test benötige ich nur
-          bis zum Abschluss der jeweiligen Funktions- und Fehlerprüfung. Stripe kann
-          Daten darüber hinaus insbesondere zur Sicherheit und zur Erfüllung gesetzlicher
-          Pflichten speichern. Einzelheiten zur Speicherdauer und zu Cookies auf der
-          Zahlungsseite findest du in den
-          {" "}<a href="https://stripe.com/de/privacy" rel="noreferrer">Datenschutzhinweisen von Stripe</a>.</p>
+      <section id="paypal">
+        <h2>Freiwilliger Zahlungstest mit PayPal</h2>
+        <p>Erst wenn du „Mit PayPal testen“ auswählst, sendet dein Browser die Auswahl
+          an meinen Server. Er berechnet die Summe und übermittelt Produktart, Farbe,
+          Größe, Anzahl, Preise, Versandkosten und eine zufällige Vorgangskennung an
+          PayPal (Europe) S.à r.l. et Cie, S.C.A. (Luxemburg). Der Test läuft in der
+          PayPal-Sandbox. Bitte nutze nur ein Testkäuferkonto. Es wird kein echtes
+          Geld abgebucht und keine Lieferung veranlasst.</p>
+        <p>Für die Zuordnung nach deiner Rückkehr speichere ich die Testauftragsnummer,
+          die Vorgangskennung und den Gesamtbetrag in einem technisch erforderlichen
+          Cookie („__Host-wf-paypal-test“, § 25 Abs. 2 Nr. 2 TDDDG). Nach erfolgreicher
+          Bestätigung wird es gelöscht, andernfalls läuft es spätestens nach 30 Minuten ab.</p>
+        <p>Auf der Testseite verarbeitet PayPal auch Verbindungsdaten wie deine IP-Adresse
+          und Browserangaben und kann eigene Cookies einsetzen. Nach der Rückkehr können
+          Testauftragsnummer und Testkäuferkennung in der aufgerufenen Adresse und damit
+          in den oben beschriebenen Protokollen stehen. Mein Server prüft den Vorgang
+          bei PayPal und schließt die freigegebene Testzahlung ab. Er legt keine
+          Bestelldatenbank an. Der Vorgang kann im PayPal-Testkonto sichtbar bleiben.</p>
+        <p>Mein berechtigtes Interesse ist es, die Zahlungsfunktion vor dem Verkaufsstart
+          zu prüfen und Fehler zu beheben (Art. 6 Abs. 1 Buchst. f DSGVO). Ich benötige
+          die Testangaben nur für diese Prüfung. Für PayPals eigene Verarbeitung und
+          Speicherfristen gelten die
+          {" "}<a href="https://www.paypal.com/de/legalhub/paypal/privacy-full" rel="noreferrer">Datenschutzhinweise von PayPal</a>.</p>
       </section>
 
       <section>
@@ -141,15 +144,14 @@ export default function PrivacyPage() {
 
       <section>
         <h2>Verarbeitung außerhalb des Europäischen Wirtschaftsraums</h2>
-        <p>Netlify, Microsoft und bei einem Zahlungstest auch Stripe können weitere Dienstleister einsetzen und Daten außerhalb
+        <p>Netlify, Microsoft und bei einem Zahlungstest auch PayPal können weitere Dienstleister einsetzen und Daten außerhalb
           des Europäischen Wirtschaftsraums verarbeiten, insbesondere in den USA.
           Für Übermittlungen an Netlify in den USA sieht Abschnitt 14 des oben verlinkten
           Vertrags vorrangig den Angemessenheitsbeschluss der Europäischen Kommission zum
           EU-US Data Privacy Framework vor. Greift dieser Rahmen nicht, sieht der Vertrag
           EU-Standardvertragsklauseln vor.</p>
-        <p>Microsoft und Stripe nennen für internationale Übermittlungen unter anderem
-          Angemessenheitsbeschlüsse, das EU-US Data Privacy Framework für erfasste
-          US-Empfänger und EU-Standardvertragsklauseln. Einzelheiten stehen in den oben
+        <p>Microsoft und PayPal nennen für internationale Übermittlungen unter anderem
+          Angemessenheitsbeschlüsse und EU-Standardvertragsklauseln. Einzelheiten stehen in den oben
           verlinkten Datenschutzbestimmungen. Eine Kopie der geltenden Garantien kannst
           du über meine Kontaktadresse anfordern.</p>
       </section>
