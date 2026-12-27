@@ -30,7 +30,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wf-section wf-books">
+      <section className="wf-chapter wf-leaf"><div className="wf-chapter-inner">
+        <p className="wf-kicker">Ein Blatt im Wind</p>
+        <h2 className="display">Was gibst du <em>weiter?</em></h2>
+        <p>Ein Freund erzählt dir, was ihn gerade beschäftigt. Auf einmal weißt du, wem du dieses Buch schenken möchtest.</p>
+      </div></section>
+      <section id="regal" className="wf-section wf-books">
         <div className="wf-container">
           <div className="wf-section-heading">
             <div><p className="wf-kicker">Selbst gelesen</p><h2 className="display">Aus meinem Bücherregal.</h2></div>
@@ -57,11 +62,11 @@ export default function Home() {
 
       <section className="wf-closing">
         <div className="wf-container">
-          <p className="wf-kicker">Dein nächster Impuls</p>
-          <h2 className="display">Was willst du<br /><em>in dir entfachen?</em></h2>
+          <p className="wf-kicker">Ein neuer Samen</p>
+          <h2 className="display">Wachse nicht nur für dich selbst.<br /><em>Wachse, um ein Geschenk für andere zu werden.</em></h2>
           <div className="wf-actions">
             <Link className="wf-button" href="/buecher">Bücher entdecken <span aria-hidden="true">→</span></Link>
-            <Link className="wf-outline" href="/ueber">Über Wachstumsfeuer</Link>
+            <a className="wf-outline" href="#anfang">Von vorn erleben ↑</a>
           </div>
         </div>
       </section>

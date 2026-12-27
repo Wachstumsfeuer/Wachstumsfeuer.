@@ -39,6 +39,42 @@ export function EmberScene() {
 
     const paperLayer = document.createElement("canvas");
     let cachedPhase = -1;
+    const sound=root.querySelector<HTMLButtonElement>(".wf-sound");
+    let audio:AudioContext|undefined;
+    let filter:BiquadFilterNode|undefined;
+    function toggleSound(){
+      if(!sound)return;
+      if(audio){void audio.close();audio=undefined;filter=undefined;}
+      else {
+        const ac=new AudioContext();
+        audio=ac;
+        const buffer=ac.createBuffer(1,ac.sampleRate*8,ac.sampleRate);
+        const samples=buffer.getChannelData(0);
+        let wind=0,fire=0;
+        for(let i=0;i<samples.length;i++){
+          wind=.986*wind+.014*(Math.random()*2-1);
+          fire=Math.random()<.00028?Math.random()*.32:fire*.989;
+          samples[i]=wind*.45+fire*(Math.random()*2-1);
+        }
+        const src=ac.createBufferSource();
+        filter=ac.createBiquadFilter();
+        filter.frequency.value=1800;
+        src.buffer=buffer;src.loop=true;src.connect(filter).connect(ac.destination);
+        src.start();void ac.resume();
+      }
+      sound.textContent=audio?"Ton aus":"Ton an";
+      sound.setAttribute("aria-pressed",String(!!audio));
+    }
+    sound?.addEventListener("click",toggleSound);
+    let cursorX=0,cursorY=0;
+    function point(e:PointerEvent){
+      if(e.pointerType==="mouse"){
+        cursorX=e.clientX/window.innerWidth-.5;
+        cursorY=e.clientY/window.innerHeight-.5;
+      }
+    }
+    window.addEventListener("pointermove",point);
+    let chapter=0;
     function measure() {
       if (!frame || !root || !surface || !ctx) return;
       const rect = frame.getBoundingClientRect();
@@ -70,9 +106,16 @@ export function EmberScene() {
       if(motion.matches) phase=0;
       panels.forEach((panel,index) => {
         const amount = Math.abs(index - phase);
-        const fade = motion.matches || width < 900 ? 1 : 1 - .90 * clamp((amount - .26) / .24);
+        const fade = motion.matches || width < 900 ? 1 : 1 - .98 * clamp((amount - .27) / .22);
         panel.style.setProperty("--read",String(fade));
       });
+      chapter=phase;
+      const keys=[0,0,1,1.58,2,3,3.55,4,5,6];
+      const j=Math.min(8,Math.floor(chapter));
+      phase=keys[j]+(keys[j+1]-keys[j])*(chapter-j);
+      if(motion.matches)chapter=1;
+      if(filter && audio)filter.frequency.setTargetAtTime(1900-1400*clamp(1-Math.abs(4-chapter)/3),audio.currentTime,.3);
+      root.style.setProperty("--story-bg",["#10130f","#131512","#221811","#301d12","#172619","#263e2f","#e2ce9f","#eddfbe","#10130f","#10130f"][Math.round(chapter)]);
       root.style.setProperty("--wf-progress", String(progress));
     }
 
@@ -84,10 +127,14 @@ export function EmberScene() {
         const u = phase-i;
         return values[i]+(values[i+1]-values[i])*u*u*(3-2*u);
       };
-      const x = width * (mobile ? .5 : mix([.737,.268,.73,.265,.74,.27,.5]));
-      const y = height * (mobile ? mix([.235,.25,.23,.234,.235,.235,.235]) : mix([.59,.62,.55,.61,.56,.58,.34]));
+      const position=(v:number[])=>{
+        const i=Math.min(8,Math.floor(chapter)),k=chapter-i;
+        return v[i]+(v[i+1]-v[i])*k*k*(3-2*k);
+      };
+      const x = width * (mobile ? .5 : position([.737,.268,.73,.265,.74,.27,.73,.74,.27,.5]));
+      const y = height * (mobile ? mix([.235,.25,.23,.234,.235,.235,.235]) : position([.49,.59,.65,.49,.55,.63,.54,.56,.58,.29]));
       const size = Math.min(width * (mobile ? .72 : .416), height * (mobile ? .37 : .78)) *
-        mix([1, .83, 1.04, .91, .86, .77, .64]);
+        position([1,1,.92,1.13,1.04,.91,1,.86,.77,.57]);
       const scale = size * .555;
       const energy = mix([.71,.97,.64,.78,.54,.92,.72]);
       const pitch = mix([.29,.62,.22,.69,.43,.27,.36]);
@@ -97,6 +144,50 @@ export function EmberScene() {
       const flameWidth = scale * (.02 + energy * .19);
       ctx.clearRect(0, 0, width, height);
 
+      const ramp=(a:number,b:number)=>{
+        const k=clamp((chapter-a)/(b-a));return k*k*(3-2*k);
+      };
+      const opening=ramp(.12,.95);
+      const forest=ramp(3,5)-ramp(5.8,7);
+      const paper=ramp(5.4,6.85)-ramp(7.14,7.85);
+      const earth=ramp(1.6,3)-ramp(3,4.35);
+      const light=forest*.73+paper;
+      const sky=ctx.createLinearGradient(0,0,0,height);
+      sky.addColorStop(0,`rgb(${9+forest*53+paper*210+earth*55},${12+forest*104+paper*190+earth*22},${13+forest*86+paper*150+earth*11})`);
+      sky.addColorStop(.63,`rgb(${26+forest*95+paper*212+earth*42},${21+forest*124+paper*202+earth*17},${16+forest*84+paper*176+earth*10})`);
+      sky.addColorStop(1,`rgb(${9+light*220},${12+light*205},${12+light*166})`);
+      ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+      ctx.save();
+      const sun=ctx.createRadialGradient(x,y-size*.29,0,x,y-size*.29,size*.76);
+      sun.addColorStop(0,"#fff9c9");sun.addColorStop(1,"#e5bf6900");
+      ctx.globalAlpha=forest*.96;ctx.fillStyle=sun;ctx.fillRect(0,0,width,height);
+      ctx.globalAlpha=1;
+      for(let j=0;j<112;j++){
+        const a=j*2.39996+time*.018;
+        const dist=(.08+.78*((j*73)%113)/113)*size;
+        const sx=x+Math.sin(a)*dist+cursorX*35;
+        const sy=y+Math.cos(a)*dist-.13*size+Math.sin(j+time*.54)*9;
+        const r=(2+j%7)*(.6+.4*Math.sin(time+j));
+        ctx.globalAlpha=(.15+.45*(1-opening))*(1-paper);
+        ctx.drawImage(texture,sx-r,sy-r,r*2,r*2);
+      }
+      if(chapter<1){
+        ctx.translate(x,y);
+        ctx.globalCompositeOperation="lighter";
+        for(let i=0;i<125;i++){
+          const k=i/125,rad=size*(.43*k+.002)*(1-opening);
+          const a=k*9+time*.42+chapter*3;
+          const sx=rad*Math.cos(a)+cursorX*k*42;
+          const sy=rad*Math.sin(a)*.75+cursorY*k*38;
+          const r=(1-k)*size*.026+1;
+          ctx.globalAlpha=(1-opening)*(1-k);
+          ctx.drawImage(texture,sx-r,sy-r,r*2,r*2);
+        }
+        ctx.globalAlpha=1-opening;
+        const d=size*(.28+Math.sin(time*2)*.025);
+        ctx.drawImage(texture,-d,-d,d*2,d*2);
+      }
+      ctx.restore();
       // Warm light grows from a single ember into a flowing flame.
       ctx.globalCompositeOperation = "source-over";
       const glow = ctx.createRadialGradient(x, y, 0, x, y, scale * (.7 + energy * .35));
@@ -106,10 +197,10 @@ export function EmberScene() {
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
-      if (cachedPhase !== phase) {
+      if (cachedPhase !== chapter) {
         const ctx = paperLayer.getContext("2d");
         if (!ctx) return;
-        cachedPhase = phase;
+        cachedPhase = chapter;
         ctx.clearRect(0,0,width,height);
         // The book is projected from the spine. Raised page edges and the
         // turning sheet share the same curved paper profile.
@@ -129,8 +220,8 @@ export function EmberScene() {
               const t=border?1-j/32:j/32;
               const d=(border-.5)*depth;
               const arch=.079*Math.sin(t*2.7)+.043*t;
-              const py=d+z-arch-lift*t*(1+.1*Math.sin(t*4));
-              const px=side*t*breadth*(1+d*.73)+d*.09;
+              const py=d+z-arch-(1-opening)*t*.36-lift*t*(1+.1*Math.sin(t*4));
+              const px=side*t*breadth*(1+d*.73)*(.08+.92*opening)+d*.09;
               if(!border&&!j)ctx.moveTo(px,py);else ctx.lineTo(px,py);
             }
           }
@@ -145,7 +236,7 @@ export function EmberScene() {
           for(const [at,col] of [[0,"#673414"],[.045,"#d99445"],[.19,"#ffe7ac"],[.56,"#f0cd8b"],[.94,"#b78249"],[1,"#ffdda0"]] as const)paper.addColorStop(at,col);
           sheet(side,0,.47,0,paper,"#ecc588");
           ctx.strokeStyle="#75422276";ctx.lineWidth=.0018;
-          for(let l=0;l<21;l++){
+          for(let l=0;opening>.93 && l<21;l++){
             const d=(l/20-.5)*depth*.76;
             ctx.beginPath();
             for(let j=0;j<=22;j++){
@@ -171,7 +262,7 @@ export function EmberScene() {
         return k*k*(3-2*k);
       };
       const garment=ease(4.2,4.87)-ease(5.14,5.86);
-      const book=1-ease(.25,.87)+ease(3.43,3.98)-garment;
+      const book=(1-ease(.25,.87)+ease(3.54,3.98)-garment)*opening;
       if(garment && hoodie.naturalWidth){
         ctx.save();
         ctx.translate(x,y-size*.09);
@@ -261,6 +352,45 @@ export function EmberScene() {
         for(let i=-5;i<=5;i++)line("M0 -1.24 Q"+i*.254+" .26 0 1.06",.009,"#71381399");
         c.restore();
       }
+      if(chapter>5.04 && chapter<7){
+        const f=ramp(5.04,6),g=ramp(6,7);
+        ctx.save();ctx.translate(x+size*(.16*(1-f)+.2*Math.sin(g*Math.PI)),y-size*(.49-.39*f+.04*g));
+        ctx.rotate(-1.1+f*1.52+g*2.58);
+        const r=size*(.05+.28*f);
+        ctx.scale(r,r);ctx.globalAlpha=(1-g)*ramp(5.04,5.55);
+        const paint=ctx.createLinearGradient(0,-.55,0,.55);
+        paint.addColorStop(0,"#fff3b7");paint.addColorStop(.48,"#dc9636");paint.addColorStop(1,"#87441a");
+        ctx.fillStyle=paint;
+        const path=new Path2D();path.moveTo(-.87,0);
+        path.bezierCurveTo(-.52,-.65,.29,-.65,.87,0);
+        path.bezierCurveTo(.29,.65,-.52,.65,-.87,0);ctx.fill(path);
+        ctx.strokeStyle="#fff1b1";ctx.lineWidth=.012;
+        ctx.beginPath();ctx.moveTo(-1.08,0);ctx.lineTo(.86,0);
+        for(let i=-5;i<5;i++)for(const dir of [-1,1]){
+          ctx.moveTo(i*.135,0);ctx.lineTo(i*.135+.18,dir*(.41-.012*i*i));
+        }
+        ctx.stroke();
+        ctx.globalAlpha=Math.sin(g*Math.PI);
+        ctx.fillStyle="#fff4d8";ctx.fillRect(-.67,-.85,1.34,1.7);
+        ctx.fillStyle="#714426";for(let i=0;i<15;i++)ctx.fillRect(-.48,-.62+i*.08,.92,.012);
+        ctx.restore();
+      }
+      if(phase>4 && phase<5){
+        const u=ease(4.02,4.93);
+        ctx.save();ctx.textAlign="center";ctx.fillStyle="#fff3cd";
+        ctx.shadowColor="#703406";ctx.shadowBlur=6;
+        ctx.globalAlpha=Math.sin(Math.PI*u);
+        ["NOBODY CARES.","JUST WIN."].forEach((word,row)=>{
+          [...word].forEach((ch,j)=>{
+            const q=(j-(word.length-1)/2);
+            const a=q*.032*(1-u)+q*.017*u;
+            const h=Math.sin(u*Math.PI)*(.16+.27*(1+Math.cos(j*2.47))*.5);
+            ctx!.font="bold "+size*(.03+.032*Math.sin(u*Math.PI))+"px Arial";
+            ctx!.fillText(ch,x+size*(a+Math.sin(j+u*5)*h*.58),y+size*(row*.034-.17-h));
+          });
+        });
+        ctx.restore();
+      }
       ctx.globalAlpha=book;
 
       ctx.globalCompositeOperation = "lighter";
@@ -302,7 +432,7 @@ export function EmberScene() {
       }
       for (const p of sparks) {
         const opacity = Math.sin(Math.PI * p.age / p.life) * .87;
-        const px = x + scale * (p.x + p.age * p.drift + Math.sin(p.age * 3 + p.drift * 20) * .035) * (.5 + energy);
+        const px = x + cursorX*p.age*19 + scale * (p.x + p.age * p.drift + Math.sin(p.age * 3 + p.drift * 20) * .035) * (.5 + energy);
         const py = y - scale * p.age * p.speed * (.45 + energy * .75);
         const s = Math.max(2, scale * p.size);
         ctx.globalAlpha = opacity*(.16+.84*book);
@@ -310,6 +440,14 @@ export function EmberScene() {
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
+      if(chapter>8.38){
+        ctx.save();ctx.globalAlpha=ramp(8.38,8.96);
+        ctx.translate(x,y-size*.37);ctx.rotate(.47);
+        ctx.scale(size*.065,size*.065);
+        ctx.shadowBlur=15;ctx.shadowColor="#ff9025";ctx.fillStyle="#d99836";ctx.strokeStyle="#fff6c1";ctx.lineWidth=.09;
+        const seed=new Path2D("M0 -1.32 C-.35 -.84 -1.22 .21 -.55 .88 Q0 1.36 .55 .88 C1.22 .21 .35 -.84 0 -1.32");
+        ctx.fill(seed);ctx.stroke(seed);ctx.restore();
+      }
     }
 
     function tick(now: number) {
@@ -337,6 +475,9 @@ export function EmberScene() {
     sync();
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove",point);
+      sound?.removeEventListener("click",toggleSound);
+      void audio?.close();
       observer.disconnect();
       resize.disconnect();
       window.removeEventListener("scroll", sync);
@@ -355,28 +496,37 @@ export function EmberScene() {
         <div className="wf-stage-shade" />
         <div className="wf-progress"><span /></div>
       </div>
-      <div className="wf-story-copy">
+      <div className="wf-story-copy" id="anfang">
+        <div className="wf-controls"><button type="button" className="wf-sound" aria-pressed="false">Ton an</button><a href="#themen">Zum Inhalt ↓</a></div>
         <div className="wf-chapter">
           <div className="wf-chapter-inner">
             <p className="wf-kicker">Lesen &amp; wachsen</p>
             <h1 className="display">Gedanken, die ein <em>Feuer</em> entfachen.</h1>
             <p>Bücher, Gedanken und Impulse für ein bewusstes Leben. Alles beginnt mit einem Funken.</p>
-            <div className="wf-actions"><Link href="/buecher" className="wf-button">Bücher entdecken <span aria-hidden="true">→</span></Link><a className="wf-outline" href="#funke">Die Idee <span aria-hidden="true">↓</span></a></div>
+            <div className="wf-actions"><Link href="/buecher" className="wf-button">Bücher entdecken <span aria-hidden="true">→</span></Link><a className="wf-outline" href="#funke">Geschichte starten <span aria-hidden="true">↓</span></a></div>
           </div>
         </div>
-        <div id="funke" className="wf-chapter">
+        <div id="funke" className="wf-chapter"><div className="wf-chapter-inner">
+          <p className="wf-kicker">Das Buch</p><h2 className="display">Du schlägst eine <em>Seite auf.</em></h2>
+          <p>Du wolltest nur noch ein paar Zeilen lesen. Dann bleibst du an einem Satz hängen.</p>
+        </div></div>
+        <div className="wf-chapter">
           <div className="wf-chapter-inner">
             <p className="wf-kicker">Der Samen</p>
             <h2 className="display">Ein Gedanke<br />kann alles <em>verändern.</em></h2>
-            <p>Manchmal bleibt von einem ganzen Buch nur ein Satz. Und genau der geht dir nicht mehr aus dem Kopf.</p>
+            <p>Am nächsten Morgen erinnerst du dich noch daran. Was wäre, wenn du heute etwas anders machst?</p>
             <Link className="wf-text-link" href="/buecher">Neue Gedanken entdecken <span aria-hidden="true">→</span></Link>
           </div>
         </div>
+        <div className="wf-chapter"><div className="wf-chapter-inner">
+          <p className="wf-kicker">Unter der Oberfläche</p><h2 className="display">Zuerst wachsen die <em>Wurzeln.</em></h2>
+          <p>Abends bleibt das Handy in der Küche. Auf deinem Nachttisch liegt jetzt ein Buch.</p>
+        </div></div>
         <div className="wf-chapter">
           <div className="wf-chapter-inner">
             <p className="wf-kicker">Das Wachstum</p>
             <h2 className="display">Nicht nur lesen.<br /><em>Danach leben.</em></h2>
-            <p>Der Satz wird zu einer Entscheidung. Du legst das Handy weg, schlägst dein Buch auf und liest die erste Seite.</p>
+            <p>Erst eine Seite. Dann ein Kapitel. Irgendwann freust du dich schon morgens auf die halbe Stunde, die abends dir gehört.</p>
             <a className="wf-button" href="#themen">Finde deinen nächsten Impuls <span aria-hidden="true">↓</span></a>
           </div>
         </div>
