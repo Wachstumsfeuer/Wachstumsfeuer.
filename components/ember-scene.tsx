@@ -1,5 +1,6 @@
 "use client";
 
+import {createFire} from "./living-fire";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
@@ -26,6 +27,7 @@ export function EmberScene() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hoodie = new Image();
     hoodie.src = "/mockups/hoodie-back.webp";
+    const fire=createFire();
     const sparks: Spark[] = [];
     let width = 0, height = 0, raf = 0, previous = 0, active = true;
     let phase = 0, progress = 0, time = 0;
@@ -409,9 +411,15 @@ export function EmberScene() {
           ctx.moveTo(i*.135,0);ctx.lineTo(i*.135+.18,dir*(.41-.012*i*i));
         }
         ctx.stroke();
-        ctx.globalAlpha=Math.sin(g*Math.PI);
+        const fold=ramp(6,6.53);
+        ctx.globalAlpha=fold*(1-ramp(6.51,6.98));
+        ctx.scale(.18+.82*fold,.62+.38*fold);
+        ctx.rotate(-1.25*fold);
+        ctx.scale(1,.98-.36*fold);
+        ctx.shadowBlur=15;ctx.shadowColor="#562909";
+
         ctx.fillStyle="#fff4d8";ctx.fillRect(-.67,-.85,1.34,1.7);
-        ctx.fillStyle="#714426";for(let i=0;i<15;i++)ctx.fillRect(-.48,-.62+i*.08,.92,.012);
+        ctx.shadowBlur=0;ctx.fillStyle="#714426";for(let i=0;i<15;i++)ctx.fillRect(-.48,-.62+i*.08,.92,.012);
         ctx.restore();
       }
       if(phase>4 && phase<5){
@@ -430,28 +438,23 @@ export function EmberScene() {
         });
         ctx.restore();
       }
-      ctx.globalAlpha=book;
-
-      ctx.globalCompositeOperation = "lighter";
-      for (let layer = 0; layer < 9; layer++) {
-        const f = layer / 8;
-        const h = flameHeight * (1 - f * .4) * (1 + .06 * Math.sin(time * 2.4 + layer));
-        const w = flameWidth * (1 - f * .55);
-        const offset = Math.sin(time * 1.5 + layer * .85) * w * .55;
-        const tip = x + offset + Math.sin(time * 2.8 + layer) * w * .65;
-        const gradient = ctx.createLinearGradient(x, y, x, y - h);
-        gradient.addColorStop(0, `rgba(255, 205, 115, ${.14 + f * .06})`);
-        gradient.addColorStop(.25, `rgba(255, 104, 22, ${.19 - f * .07})`);
-        gradient.addColorStop(.65, "rgba(218, 48, 9, .09)");
-        gradient.addColorStop(1, "rgba(170, 34, 3, 0)");
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.moveTo(x - w * .28, y);
-        ctx.bezierCurveTo(x - w * 1.3, y - h * .22, x + offset - w * .8, y - h * .45, tip, y - h);
-        ctx.bezierCurveTo(tip - w * .42, y - h * .52, x + w * 1.2, y - h * .36, x + w * .28, y);
-        ctx.closePath();
-        ctx.fill();
+      if(book>.001){
+        const flicker=1+.035*Math.sin(time*8)+.018*Math.sin(time*17);
+        const h=flameHeight*flicker*(.28+.72*opening)*(1-.55*ramp(1.25,1.9)+.55*ramp(6.1,7));
+        const w=flameWidth*3.55*(.45+.55*opening);
+        ctx.save();
+        ctx.globalAlpha=book;
+        ctx.translate(x,y);
+        ctx.transform(1,0,-cursorX*.08,1,0,0);
+        const halo=ctx.createRadialGradient(0,-h*.31,0,0,-h*.31,h*.75);
+        halo.addColorStop(0,"rgba(255,154,32,.65)");
+        halo.addColorStop(.52,"rgba(255,85,2,.19)");
+        halo.addColorStop(1,"rgba(255,65,2,0)");
+        ctx.fillStyle=halo;ctx.fillRect(-h,-1.1*h,2*h,1.6*h);
+        ctx.drawImage(fire(time),-w/2,-h,w,h*1.035);
+        ctx.restore();
       }
+      ctx.globalCompositeOperation="lighter";
       const core = Math.max(14, scale * (.03 + energy * .105));
       ctx.globalAlpha = .95*book;
       ctx.drawImage(texture, x - core, y - core, core * 2, core * 2);

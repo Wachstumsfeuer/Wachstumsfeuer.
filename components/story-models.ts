@@ -130,6 +130,8 @@ export function createModels(){
   const dummy=new T.Object3D(),up=new V(0,1,0),vec=new V();
   foliage.forEach((_,i)=>leaves.setColorAt(i,new T.Color([0x92ad43,0x477b32,0xc0c744,0xf5bd51,0x699043][i%5])));
   let last="",res=0;
+  const composite=document.createElement("canvas");
+  const buffer=composite.getContext("2d")!;
   function paint(c:CanvasRenderingContext2D,x:number,y:number,size:number,ch:number,bookAlpha:number,mouse:number,mobile:boolean){
     if(gl!.isContextLost())return false;
     const id=[ch.toFixed(4),mouse.toFixed(2),size.toFixed(1),mobile].join(",");
@@ -160,7 +162,8 @@ export function createModels(){
       if(page.visible){
         const p=page.geometry.attributes.position,uv=page.geometry.attributes.uv;
         for(let i=0;i<p.count;i++){
-          const u=uv.getX(i),v=uv.getY(i),a=f*Math.PI+Math.sin(f*Math.PI)*(.37*(1-u)+.16*v);
+          const u=uv.getX(i),v=uv.getY(i),hinge=.055+1.41*(1-opening);
+          const a=hinge+(Math.PI-2*hinge)*(f+Math.sin(f*Math.PI)*(.12*(1-u)+.05*v));
           p.setXYZ(i,.955*u*Math.cos(a),.086+.96*u*Math.sin(a)+.11*Math.sin(u*3.1),( .5-v)*1.24);
         }
         p.needsUpdate=true;page.geometry.computeVertexNormals();
@@ -169,8 +172,8 @@ export function createModels(){
       seed.scale.setScalar((.06+.38*rise)*(1-.81*smooth(2.17,3.4,ch)));
       seed.position.y=.41*Math.sin(Math.PI*smooth(1.23,2.92,ch))-.16*smooth(2.4,3,ch);
       tree.rotation.y=ch*1.71+mouse*.3;
-      tree.position.y=-.16-.24*smooth(3,4,ch)-.62*smooth(5.1,6.08,ch);
-      tree.scale.setScalar((mobile?.71:.88)*(1+.26*smooth(4.7,6,ch)));
+      tree.position.y=-.16-.24*smooth(3,4,ch)-.62*smooth(5.1,6.08,ch)-.11*smooth(5,5.46,ch);
+      tree.scale.setScalar((mobile?.71:.88)*(1+.045*smooth(4.7,6,ch)));
       if(tree.visible){
         const age=ch+1.05*smooth(4.02,4.98,ch);
         let k=0;
@@ -197,11 +200,24 @@ export function createModels(){
         }
         leaves.count=k;leaves.instanceMatrix.needsUpdate=true;
       }
-      lamp.intensity=b?1.9:.19;
-      renderer.render(scene,camera);
+      // Composite each model separately so the outgoing object can fade
+      // without changing the opacity or occlusion of the next one.
+      if(composite.width!==side)composite.width=composite.height=side;
+      buffer.clearRect(0,0,side,side);
+      const layers=[book,tree,seed];
+      const weights=[b?bookAlpha:0,growth,seedAlpha];
+      layers.forEach(o=>o.visible=false);
+      layers.forEach((o,i)=>{
+        if(weights[i]<=.001)return;
+        o.visible=true;
+        lamp.intensity=o===book?1.9:.19;
+        renderer.render(scene,camera);
+        buffer.globalAlpha=Math.min(1,weights[i]);
+        buffer.drawImage(target,0,0);
+        o.visible=false;
+      });
     }
-    c.save();c.globalAlpha=Math.max(b?bookAlpha:0,seedAlpha,growth);
-    c.drawImage(target,x-extent/2,y-extent/2,extent,extent);c.restore();
+    c.drawImage(composite,x-extent/2,y-extent/2,extent,extent);
     return true;
   }
   return {paint,lost:()=>gl!.isContextLost(),dispose(){
