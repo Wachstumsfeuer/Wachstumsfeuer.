@@ -17,6 +17,8 @@ export function EmberScene() {
     const ctx = surface.getContext("2d");
     if (!ctx) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hoodie = new Image();
+    hoodie.src = "/mockups/hoodie-back.webp";
     const sparks: Spark[] = [];
     let width = 0, height = 0, raf = 0, previous = 0, active = true;
     let phase = 0, progress = 0, time = 0;
@@ -83,7 +85,7 @@ export function EmberScene() {
         return values[i]+(values[i+1]-values[i])*u*u*(3-2*u);
       };
       const x = width * (mobile ? .5 : mix([.737,.268,.73,.265,.74,.27,.5]));
-      const y = height * (mobile ? .235 : mix([.59,.57,.57,.54,.56,.58,.34]));
+      const y = height * (mobile ? mix([.235,.25,.23,.234,.235,.235,.235]) : mix([.59,.62,.55,.61,.56,.58,.34]));
       const size = Math.min(width * (mobile ? .72 : .416), height * (mobile ? .37 : .78)) *
         mix([1, .83, 1.04, .91, .86, .77, .64]);
       const scale = size * .555;
@@ -162,7 +164,105 @@ export function EmberScene() {
         }
         ctx.restore();
       }
+      // The spark becomes a seed, then a sapling. Reversing scroll
+      // retraces the same branch geometry and leaf trajectories.
+      const ease=(a:number,b:number)=>{
+        const k=clamp((phase-a)/(b-a));
+        return k*k*(3-2*k);
+      };
+      const garment=ease(4.2,4.87)-ease(5.14,5.86);
+      const book=1-ease(.25,.87)+ease(3.43,3.98)-garment;
+      if(garment && hoodie.naturalWidth){
+        ctx.save();
+        ctx.translate(x,y-size*.09);
+        ctx.rotate((phase-5)*.8);
+        ctx.globalAlpha=garment;
+        const w=Math.min(size*1.12,height*(mobile?.33:.72))*(.4+.6*garment);
+        ctx.drawImage(hoodie,-w/2,-w/2,w,w);
+        ctx.restore();
+      }
+      ctx.globalAlpha=book;
       ctx.drawImage(paperLayer,0,0,width,height);
+      ctx.globalAlpha=1;
+      if(phase>.14 && phase<4){
+        const c=ctx;
+        const grow=ease(1.34,2.1), crown=ease(2,2.94), fall=ease(3.12,3.98);
+        const unit=Math.min(size,mobile?height*.32:height*.71);
+        c.save();
+        c.translate(x,y+unit*(-.34*Math.sin(Math.PI*ease(.16,1.52))+.16*grow));
+        c.scale(unit,unit);
+        c.lineCap="round";
+        const alpha=ease(.14,.66);
+        const line=(d:string,w:number,col:string)=>{
+          c.lineWidth=w;c.strokeStyle=col;c.stroke(new Path2D(d));
+        };
+        function leaf(px:number,py:number,theta:number,r:number,id:number){
+          const f=clamp(fall*1.25-(id%8)*.033);
+          c.save();
+          c.translate(px*(1-f)+f*((id%13)-6)*.059+.17*Math.sin(f*Math.PI+id)*Math.sin(f*Math.PI),py*(1-f)-f*.21);
+          c.rotate(theta+f*3.1+.05*Math.sin(time*1.2+id));
+          c.scale(r,r);
+          c.globalAlpha=alpha*(1-f*f);
+          const paint=c.createLinearGradient(0,-.3,0,.3);
+          paint.addColorStop(0,id%4===0?"#ffe396":"#dbd879");
+          paint.addColorStop(.5,id%3===0?"#db9937":"#86a45a");
+          paint.addColorStop(1,"#335b39");
+          c.fillStyle=f>.65?"#ffdfa0":paint;
+          c.fill(new Path2D(f>.65?"M0 -.31H1V.31H0Z":"M0 0 Q.33 -.56 1 0 Q.46 .54 0 0"));
+          line("M0 0 Q.4 -.035 .94 0",.018,"#ffeda1");
+          c.restore();
+        }
+        c.globalAlpha=alpha*(1-fall);
+        const soil=ease(1,1.65);
+        if(soil){
+          c.save();c.scale(soil,soil);
+          for(let j=0;j<90;j++){
+            const t=j/89-.5;
+            c.fillStyle=j%3?"#9e6d39":"#f2ce88";
+            c.beginPath();c.arc(t*.86,.025+Math.sin(j*24)*.014+t*t*.15,.002+(j%5)*.0008,0,7);c.fill();
+          }
+          for(const s of [-1,1]){
+            c.save();c.scale(s,1);
+            line("M0 0 Q.02 .08 .12 .11 T.27 .18",.004,"#dda350");
+            line("M.06 .087 Q.1 .13 .095 .23 M.15 .12 Q.21 .1 .33 .14",.002,"#b37a46");c.restore();
+          }
+          c.restore();
+        }
+        if(grow){
+          c.save();c.scale(grow,grow);
+          line("M0 .015 C-.065 -.17 .07 -.23 0 -.405",.016+.025*crown,"#966735");
+          line("M-.005 .015 C-.073 -.17 .063 -.23 -.008 -.405",.009,crown>.55?"#ffca73":"#bbcf69");
+          c.restore();
+          leaf(.009*grow,-.282*grow,-.52,.23*grow*(1-.73*crown),1);
+          leaf(0,-.39*grow,-2.61,.21*grow*(1-.73*crown),2);
+        }
+        if(crown){
+          function branch(u:number,v:number,t:number,len:number,depth:number,id:number){
+            const k=clamp(crown*4-(4-depth)*.84);
+            if(!k)return;
+            const a=u+Math.cos(t)*len*k,b=v+Math.sin(t)*len*k;
+            c.globalAlpha=alpha*(1-fall);
+            line("M"+u+" "+v+" Q"+(u*.6+a*.4+.018*Math.sin(id))+" "+(v*.36+b*.64)+" "+a+" "+b,.0022*depth+.002,"#dcaa62");
+            if(depth>1){
+              branch(a,b,t-.48+.17*Math.sin(id),len*.74,depth-1,id*2);
+              branch(a,b,t+.55,len*.76,depth-1,id*2+1);
+            }
+            if(depth<3)for(let i=-1;i<=1;i++)leaf(a,b,t+i*.94,k*(.045+.023*Math.sin(id*5+i)),id+i+5);
+          }
+          for(let j=0;j<7;j++)branch(0,-.20-j*.033,-1.57+(j%2?1:-1)*(1.26-.18*j),.145,4,j+1);
+        }
+        const radius=(.012+.113*ease(.23,.96))*(1-.77*ease(1.06,1.8))*(1-.92*crown);
+        c.globalAlpha=alpha*(1-fall);
+        c.rotate(.68+2*(1-ease(.25,1.2)));c.scale(radius,radius);
+        const shell=c.createRadialGradient(-.36,-.4,.02,0,0,1.15);
+        shell.addColorStop(0,"#fff8c4");shell.addColorStop(.32,"#eeb457");shell.addColorStop(.75,"#964319");shell.addColorStop(1,"#321c0e");
+        const shape=new Path2D("M0 -1.32 C-.35 -.84 -1.22 .21 -.55 .88 Q0 1.36 .55 .88 C1.22 .21 .35 -.84 0 -1.32");
+        c.fillStyle=shell;c.fill(shape);c.lineWidth=.026;c.strokeStyle="#f8cb7f";c.stroke(shape);
+        for(let i=-5;i<=5;i++)line("M0 -1.24 Q"+i*.254+" .26 0 1.06",.009,"#71381399");
+        c.restore();
+      }
+      ctx.globalAlpha=book;
+
       ctx.globalCompositeOperation = "lighter";
       for (let layer = 0; layer < 9; layer++) {
         const f = layer / 8;
@@ -184,7 +284,7 @@ export function EmberScene() {
         ctx.fill();
       }
       const core = Math.max(14, scale * (.03 + energy * .105));
-      ctx.globalAlpha = .95;
+      ctx.globalAlpha = .95*book;
       ctx.drawImage(texture, x - core, y - core, core * 2, core * 2);
       ctx.globalAlpha = 1;
 
@@ -205,7 +305,7 @@ export function EmberScene() {
         const px = x + scale * (p.x + p.age * p.drift + Math.sin(p.age * 3 + p.drift * 20) * .035) * (.5 + energy);
         const py = y - scale * p.age * p.speed * (.45 + energy * .75);
         const s = Math.max(2, scale * p.size);
-        ctx.globalAlpha = opacity;
+        ctx.globalAlpha = opacity*(.16+.84*book);
         ctx.drawImage(texture, px - s, py - s, s * 2, s * 2);
       }
       ctx.globalAlpha = 1;
@@ -266,9 +366,9 @@ export function EmberScene() {
         </div>
         <div id="funke" className="wf-chapter">
           <div className="wf-chapter-inner">
-            <p className="wf-kicker">Der Funke</p>
+            <p className="wf-kicker">Der Samen</p>
             <h2 className="display">Ein Gedanke<br />kann alles <em>verändern.</em></h2>
-            <p>Ein gutes Buch öffnet eine neue Perspektive. Was du daraus machst, liegt bei dir.</p>
+            <p>Manchmal bleibt von einem ganzen Buch nur ein Satz. Und genau der geht dir nicht mehr aus dem Kopf.</p>
             <Link className="wf-text-link" href="/buecher">Neue Gedanken entdecken <span aria-hidden="true">→</span></Link>
           </div>
         </div>
@@ -276,7 +376,7 @@ export function EmberScene() {
           <div className="wf-chapter-inner">
             <p className="wf-kicker">Das Wachstum</p>
             <h2 className="display">Nicht nur lesen.<br /><em>Danach leben.</em></h2>
-            <p>Aus kleinen Entscheidungen entsteht ein neues Leben. Pflege das Feuer, jeden Tag ein bisschen.</p>
+            <p>Der Satz wird zu einer Entscheidung. Du legst das Handy weg, schlägst dein Buch auf und liest die erste Seite.</p>
             <a className="wf-button" href="#themen">Finde deinen nächsten Impuls <span aria-hidden="true">↓</span></a>
           </div>
         </div>
