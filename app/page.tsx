@@ -1,4 +1,70 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BookCard } from "@/components/book-card";
+import { EmberScene } from "@/components/ember-scene";
 import { books, categories } from "@/data/books";
-export default function Home() { const selection = books.slice(0, 3); return <main><section className="relative overflow-hidden bg-[#244d3e] px-5 py-20 text-[#f8f6f0] sm:py-28"><div className="absolute right-[-7rem] top-[-9rem] h-80 w-80 rounded-full border-[48px] border-[#c7e76c]/20" /><div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1.2fr_.8fr] lg:items-end"><div className="relative"><p className="mb-6 text-xs font-bold uppercase tracking-[.2em] text-[#c7e76c]">Bücher, die weiterbringen</p><h1 className="display max-w-3xl text-5xl font-bold leading-[.95] sm:text-7xl">Gedanken, die ein Feuer entfachen.</h1><p className="mt-7 max-w-xl text-lg leading-8 text-white/75">Hier stelle ich dir Bücher vor, die ich selbst gelesen habe. Es geht um den Umgang mit Geld, um persönliche Ziele und um den Mut, neu anzufangen.</p><Link href="/buecher" className="mt-8 inline-block rounded-full bg-[#c7e76c] px-6 py-3 font-bold text-[#15201c] transition hover:bg-[#d8f486]">Bücher entdecken <span aria-hidden>→</span></Link></div><div className="relative mx-auto w-full max-w-sm rotate-3 bg-[#e6b1a5] p-7 text-[#15201c] shadow-2xl"><p className="text-xs font-bold uppercase tracking-[.18em]">Ein Gedanke für heute</p><p className="display mt-12 text-4xl font-bold leading-tight">"Aus kleinen Entscheidungen entsteht ein neues Leben."</p><div className="mt-12 border-t border-black/15 pt-4 text-sm font-semibold">Wachstumsfeuer · lesen & wachsen</div></div></div></section><section className="px-5 py-20"><div className="mx-auto max-w-6xl"><div className="grid gap-8 md:grid-cols-[1fr_2fr]"><h2 className="display text-4xl font-bold leading-none sm:text-5xl">Keine endlosen Listen.<br />Nur gute Gründe zu lesen.</h2><p className="max-w-xl text-lg leading-8 text-black/65">Was hilft nach einem Rückschlag? Wann ist der richtige Zeitpunkt, Erspartes für einen Traum auszugeben? Zu jedem Buch findest du drei Fragen, die du auf dein eigenes Leben beziehen kannst.</p></div></div></section><section className="bg-[#eee8dc] px-5 py-20"><div className="mx-auto max-w-6xl"><div className="mb-9 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#d8613b]">Finde dein Thema</p><h2 className="display mt-2 text-4xl font-bold">Was bewegt dich gerade?</h2></div><Link href="/kategorien" className="hidden text-sm font-bold underline sm:block">Alle Kategorien</Link></div><div className="grid gap-3 sm:grid-cols-2">{categories.map(c => <Link href={`/buecher?kategorie=${encodeURIComponent(c.name)}`} key={c.name} className="group min-h-44 p-5 transition hover:-translate-y-1" style={{background:c.color}}><p className="text-xs font-bold uppercase tracking-[.15em] text-black/55">Thema</p><h3 className="display mt-11 text-2xl font-bold">{c.name}</h3><span className="mt-2 block text-sm group-hover:translate-x-1 transition">Entdecken →</span></Link>)}</div></div></section><section className="px-5 py-20"><div className="mx-auto max-w-6xl"><div className="mb-10 flex items-end justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#d8613b]">Selbst gelesen</p><h2 className="display mt-2 text-4xl font-bold">Aus meinem Bücherregal.</h2></div><Link href="/buecher" className="hidden text-sm font-bold underline sm:block">Alle Bücher</Link></div><div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{selection.map(book => <BookCard book={book} key={book.slug} />)}</div></div></section><section className="px-5 pb-20"><div className="mx-auto max-w-6xl bg-[#d8613b] px-7 py-12 text-white sm:px-14 sm:py-16"><p className="text-xs font-bold uppercase tracking-[.18em] text-white/70">Dein nächster Impuls</p><div className="mt-4 flex flex-col justify-between gap-8 md:flex-row md:items-end"><h2 className="display max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">Ein gutes Buch kann die Richtung ändern.</h2><Link href="/buecher" className="shrink-0 rounded-full bg-white px-6 py-3 text-center font-bold text-[#15201c] hover:bg-[#f8f6f0]">Jetzt stöbern →</Link></div></div></section></main>; }
+import "./wachstumsfeuer-home.css";
+
+export default function Home() {
+  const selection = books.slice(0, 3);
+
+  return (
+    <main className="wf-home">
+      <EmberScene />
+      <section id="themen" className="wf-section wf-light">
+        <div className="wf-container">
+          <div className="wf-intro">
+            <h2 className="display">Was bewegt<br />dich gerade?</h2>
+            <p>Keine endlosen Listen. Nur gute Gründe zu lesen. Entdecke Ideen und Bücher für die Fragen, die dich wirklich beschäftigen.</p>
+          </div>
+          <div className="wf-categories">
+            {categories.map(category => (
+              <Link key={category.name} href={`/buecher?kategorie=${encodeURIComponent(category.name)}`} className="wf-category">
+                <span className="wf-category-color" style={{ background: category.color }} />
+                <h3 className="display">{category.name}</h3>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            ))}
+          </div>
+          <Link className="wf-text-link" href="/kategorien">Alle Kategorien <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
+      <section className="wf-section wf-books">
+        <div className="wf-container">
+          <div className="wf-section-heading">
+            <div><p className="wf-kicker">Selbst gelesen</p><h2 className="display">Aus meinem Bücherregal.</h2></div>
+            <Link className="wf-text-link" href="/buecher">Alle Bücher <span aria-hidden="true">→</span></Link>
+          </div>
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {selection.map(book => <BookCard key={book.slug} book={book} />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="wf-collection">
+        <div className="wf-collection-photo">
+          <Image src="/mockups/hoodie-lifestyle.webp" alt="Schwarzer Hoodie aus der Wachstumsfeuer-Kollektion; digitale Produktvorschau" fill sizes="(max-width: 760px) 100vw, 55vw" className="object-cover" />
+        </div>
+        <div className="wf-collection-copy">
+          <p className="wf-kicker">Streetwear · Kollektion 01</p>
+          <h2 className="display">Trag, wofür<br />du stehst.</h2>
+          <p>Schwarz. Klar. Mit einer Botschaft, die dich im Alltag begleitet.</p>
+          <p className="wf-note">Vorschau · Noch nicht erhältlich</p>
+          <Link className="wf-button" href="/shop">Kollektion entdecken <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
+
+      <section className="wf-closing">
+        <div className="wf-container">
+          <p className="wf-kicker">Dein nächster Impuls</p>
+          <h2 className="display">Was willst du<br /><em>in dir entfachen?</em></h2>
+          <div className="wf-actions">
+            <Link className="wf-button" href="/buecher">Bücher entdecken <span aria-hidden="true">→</span></Link>
+            <Link className="wf-outline" href="/ueber">Über Wachstumsfeuer</Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
