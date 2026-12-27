@@ -12,14 +12,14 @@ export function EmberScene() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const root = section.current, frame = stage.current, surface = canvas.current;
+    const root = section.current?.closest("main"), frame = stage.current, surface = canvas.current;
     if (!root || !frame || !surface) return;
     const ctx = surface.getContext("2d");
     if (!ctx) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sparks: Spark[] = [];
     let width = 0, height = 0, raf = 0, previous = 0, active = true;
-    let progress = 0, time = 0;
+    let phase = 0, progress = 0, time = 0;
 
     // Pre-render a tiny light texture: each spark is a cheap drawImage call.
     const texture = document.createElement("canvas");
@@ -35,6 +35,8 @@ export function EmberScene() {
       tx.fillRect(0, 0, 64, 64);
     }
 
+    const paperLayer = document.createElement("canvas");
+    let cachedPhase = -1;
     function measure() {
       if (!frame || !root || !surface || !ctx) return;
       const rect = frame.getBoundingClientRect();
@@ -43,6 +45,10 @@ export function EmberScene() {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       surface.width = Math.round(width * ratio);
       surface.height = Math.round(height * ratio);
+      paperLayer.width = surface.width;
+      paperLayer.height = surface.height;
+      paperLayer.getContext("2d")?.setTransform(ratio,0,0,ratio,0,0);
+      cachedPhase = -1;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       updateProgress();
       draw(0);
@@ -52,17 +58,39 @@ export function EmberScene() {
       const range = Math.max(1, root.offsetHeight - frame.offsetHeight);
       const top = Number.parseFloat(window.getComputedStyle(frame).top) || 0;
       progress = clamp((top - root.getBoundingClientRect().top) / range);
+      const panels = root.querySelectorAll<HTMLElement>(".wf-chapter, .wf-section, .wf-collection, .wf-closing");
+      phase = 0;
+      const anchor = top + frame.offsetHeight / 2;
+      for(let i=1;i<panels.length;i++){
+        const a=panels[i-1].getBoundingClientRect(), b=panels[i].getBoundingClientRect();
+        phase += clamp((anchor-a.top-a.height/2)/(b.top+b.height/2-a.top-a.height/2));
+      }
+      if(motion.matches) phase=0;
+      panels.forEach((panel,index) => {
+        const amount = Math.abs(index - phase);
+        const fade = motion.matches || width < 900 ? 1 : 1 - .90 * clamp((amount - .26) / .24);
+        panel.style.setProperty("--read",String(fade));
+      });
       root.style.setProperty("--wf-progress", String(progress));
     }
 
     function draw(delta: number) {
       if (!ctx || !width || !height) return;
-      const mobile = width < 760;
-      const x = width * (mobile ? .5 : .73);
-      const y = height * (mobile ? .32 : .65);
-      const scale = Math.min(width * (mobile ? .62 : .34), height * .63);
-      const grow = Math.sin(progress * Math.PI * .83);
-      const energy = .10 + grow * .9;
+      const mobile = width < 900;
+      const mix = (values: number[]) => {
+        const i = Math.min(values.length - 2, Math.floor(phase));
+        const u = phase-i;
+        return values[i]+(values[i+1]-values[i])*u*u*(3-2*u);
+      };
+      const x = width * (mobile ? .5 : mix([.737,.268,.73,.265,.74,.27,.5]));
+      const y = height * (mobile ? .235 : mix([.59,.57,.57,.54,.56,.58,.34]));
+      const size = Math.min(width * (mobile ? .72 : .416), height * (mobile ? .37 : .78)) *
+        mix([1, .83, 1.04, .91, .86, .77, .64]);
+      const scale = size * .555;
+      const energy = mix([.71,.97,.64,.78,.54,.92,.72]);
+      const pitch = mix([.29,.62,.22,.69,.43,.27,.36]);
+      const angle = mix([-.08,.09,-.07,.06,-.12,.12,0]);
+      const turn = clamp(((phase%1)-.13)/.74)*Math.PI;
       const flameHeight = scale * (.07 + energy * .83);
       const flameWidth = scale * (.02 + energy * .19);
       ctx.clearRect(0, 0, width, height);
@@ -76,6 +104,65 @@ export function EmberScene() {
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
+      if (cachedPhase !== phase) {
+        const ctx = paperLayer.getContext("2d");
+        if (!ctx) return;
+        cachedPhase = phase;
+        ctx.clearRect(0,0,width,height);
+        // The book is projected from the spine. Raised page edges and the
+        // turning sheet share the same curved paper profile.
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.scale(size,size);
+        ctx.rotate(angle);
+        const shadow=ctx.createRadialGradient(0,.15,0,0,.15,.55);
+        shadow.addColorStop(0,"#000c"); shadow.addColorStop(1,"#0000");
+        ctx.fillStyle=shadow;ctx.save();ctx.scale(1,.48);ctx.fillRect(-.6,-.4,1.2,1.2);ctx.restore();
+        const depth = pitch*.43;
+        function sheet(side:number, z:number, breadth:number, lift:number, color:string|CanvasGradient, edge:string) {
+          if(!ctx)return;
+          ctx.beginPath();
+          for(let border=0;border<2;border++){
+            for(let j=0;j<=32;j++){
+              const t=border?1-j/32:j/32;
+              const d=(border-.5)*depth;
+              const arch=.079*Math.sin(t*2.7)+.043*t;
+              const py=d+z-arch-lift*t*(1+.1*Math.sin(t*4));
+              const px=side*t*breadth*(1+d*.73)+d*.09;
+              if(!border&&!j)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+            }
+          }
+          ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=.0015;ctx.stroke();
+        }
+        for(const side of [-1,1]){
+          sheet(side,.076,.495,0,"#35190e","#c77e3b");
+          sheet(side,.066,.495,0,"#6e371d","#e9ac5d");
+          sheet(side,.057,.49,0,"#361c12","#965624");
+          for(let i=14;i>0;i--)sheet(side,i*.0038,.465+i*.0008,0,i%3?"#c48f52":"#976033","#6b3e2066");
+          const paper=ctx.createLinearGradient(0,0,side*.47,0);
+          for(const [at,col] of [[0,"#673414"],[.045,"#d99445"],[.19,"#ffe7ac"],[.56,"#f0cd8b"],[.94,"#b78249"],[1,"#ffdda0"]] as const)paper.addColorStop(at,col);
+          sheet(side,0,.47,0,paper,"#ecc588");
+          ctx.strokeStyle="#75422276";ctx.lineWidth=.0018;
+          for(let l=0;l<21;l++){
+            const d=(l/20-.5)*depth*.76;
+            ctx.beginPath();
+            for(let j=0;j<=22;j++){
+              const t=.14+j/22*(l%6===5?.5:.74);
+              const px=side*t*.47*(1+d*.73)+d*.09;
+              const py=d-.079*Math.sin(t*2.7)-.043*t;
+              if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py);
+            }
+            ctx.stroke();
+          }
+        }
+        if(turn>.001 && turn<Math.PI-.001){
+          const fold=ctx.createLinearGradient(0,0,0,-.47);
+          fold.addColorStop(0,"#bf7b35");fold.addColorStop(.58,"#ffdfa0");fold.addColorStop(1,"#fff0cc");
+          sheet(Math.cos(turn),-.002,.47,Math.sin(turn)*.36,fold,"#ffe7af");
+        }
+        ctx.restore();
+      }
+      ctx.drawImage(paperLayer,0,0,width,height);
       ctx.globalCompositeOperation = "lighter";
       for (let layer = 0; layer < 9; layer++) {
         const f = layer / 8;
@@ -155,6 +242,7 @@ export function EmberScene() {
       window.removeEventListener("scroll", sync);
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
+      root.querySelectorAll<HTMLElement>("[style]").forEach(node => node.style.removeProperty("--read"));
       root.style.removeProperty("--wf-progress");
     };
   }, []);
@@ -170,7 +258,7 @@ export function EmberScene() {
       <div className="wf-story-copy">
         <div className="wf-chapter">
           <div className="wf-chapter-inner">
-            <p className="wf-kicker">Wachstumsfeuer</p>
+            <p className="wf-kicker">Lesen &amp; wachsen</p>
             <h1 className="display">Gedanken, die ein <em>Feuer</em> entfachen.</h1>
             <p>Bücher, Gedanken und Impulse für ein bewusstes Leben. Alles beginnt mit einem Funken.</p>
             <div className="wf-actions"><Link href="/buecher" className="wf-button">Bücher entdecken <span aria-hidden="true">→</span></Link><a className="wf-outline" href="#funke">Die Idee <span aria-hidden="true">↓</span></a></div>
