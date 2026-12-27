@@ -16,6 +16,13 @@ export function EmberScene() {
     if (!root || !frame || !surface) return;
     const ctx = surface.getContext("2d");
     if (!ctx) return;
+    let models:ReturnType<typeof import("./story-models").createModels>=null;
+    let disposed=false;
+    void import("./story-models").then(({createModels})=>{
+      if(disposed)return;
+      models=createModels();
+      if(models){surface.dataset.depth="3d";draw(0)}
+    }).catch(()=>{models?.dispose();models=null;cachedPhase=-1});
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hoodie = new Image();
     hoodie.src = "/mockups/hoodie-back.webp";
@@ -139,6 +146,7 @@ export function EmberScene() {
       const energy = mix([.71,.97,.64,.78,.54,.92,.72]);
       const pitch = mix([.29,.62,.22,.69,.43,.27,.36]);
       const angle = mix([-.08,.09,-.07,.06,-.12,.12,0]);
+      
       const turn = clamp(((phase%1)-.13)/.74)*Math.PI;
       const flameHeight = scale * (.07 + energy * .83);
       const flameWidth = scale * (.02 + energy * .19);
@@ -157,6 +165,24 @@ export function EmberScene() {
       sky.addColorStop(.63,`rgb(${26+forest*95+paper*212+earth*42},${21+forest*124+paper*202+earth*17},${16+forest*84+paper*176+earth*10})`);
       sky.addColorStop(1,`rgb(${9+light*220},${12+light*205},${12+light*166})`);
       ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+      ctx.save();
+      const halo=ctx.createRadialGradient(x,y,0,x,y,size*1.14);
+      halo.addColorStop(0,"#ff9e4640");halo.addColorStop(.52,"#ca652314");halo.addColorStop(1,"#00000000");
+      ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+      if(chapter>2.12 && chapter<5.68){
+        ctx.globalAlpha=(ramp(2.12,3)-ramp(4.9,5.68))*.78;
+        const land=y+size*(.07+.10*ramp(3,4));
+        for(let i=0;i<5;i++){
+          ctx.beginPath();ctx.moveTo(0,height);
+          for(let j=0;j<=width+12;j+=12){
+            const u=(j-x)/size;
+            ctx.lineTo(j,land+size*(.047*i+.013*Math.sin(10*u+i)+.009*Math.sin(23*u)+.003*Math.cos(88*u+i)-.12*u*u/(1+u*u)));
+          }
+          ctx.lineTo(width,height);ctx.closePath();
+          ctx.fillStyle=["#916334","#664024","#4b2b1a","#382015","#251711"][i];ctx.fill();
+        }
+      }
+      ctx.restore();
       ctx.save();
       const sun=ctx.createRadialGradient(x,y-size*.29,0,x,y-size*.29,size*.76);
       sun.addColorStop(0,"#fff9c9");sun.addColorStop(1,"#e5bf6900");
@@ -188,6 +214,14 @@ export function EmberScene() {
         ctx.drawImage(texture,-d,-d,d*2,d*2);
       }
       ctx.restore();
+      if(!mobile && chapter>2.42 && chapter<5.1){
+        const veil=ctx.createLinearGradient(0,0,width,0);
+        const right=position([0,0,0,1,0,1,0,0,0,0]);
+        veil.addColorStop(0,"rgba(16,18,14,"+(.82*(1-right))+")");
+        veil.addColorStop(1,"rgba(16,18,14,"+(.82*right)+")");
+        ctx.globalAlpha=ramp(2.42,2.95)-ramp(4.61,5.1);
+        ctx.fillStyle=veil;ctx.fillRect(0,0,width,height);ctx.globalAlpha=1;
+      }
       // Warm light grows from a single ember into a flowing flame.
       ctx.globalCompositeOperation = "source-over";
       const glow = ctx.createRadialGradient(x, y, 0, x, y, scale * (.7 + energy * .35));
@@ -197,7 +231,11 @@ export function EmberScene() {
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
-      if (cachedPhase !== chapter) {
+      if(models?.lost()){
+        models.dispose();models=null;cachedPhase=-1;
+        if(surface)surface.dataset.depth="2d";
+      }
+      if (!models && cachedPhase !== chapter) {
         const ctx = paperLayer.getContext("2d");
         if (!ctx) return;
         cachedPhase = chapter;
@@ -272,10 +310,11 @@ export function EmberScene() {
         ctx.drawImage(hoodie,-w/2,-w/2,w,w);
         ctx.restore();
       }
+      const depth=models?.paint(ctx,x,y,size,chapter,book,motion.matches?0:cursorX,mobile);
       ctx.globalAlpha=book;
-      ctx.drawImage(paperLayer,0,0,width,height);
+      if(!depth)ctx.drawImage(paperLayer,0,0,width,height);
       ctx.globalAlpha=1;
-      if(phase>.14 && phase<4){
+      if(!depth && phase>.14 && phase<4){
         const c=ctx;
         const grow=ease(1.34,2.1), crown=ease(2,2.94), fall=ease(3.12,3.98);
         const unit=Math.min(size,mobile?height*.32:height*.71);
@@ -478,6 +517,7 @@ export function EmberScene() {
       window.removeEventListener("pointermove",point);
       sound?.removeEventListener("click",toggleSound);
       void audio?.close();
+      disposed=true;models?.dispose();
       observer.disconnect();
       resize.disconnect();
       window.removeEventListener("scroll", sync);
