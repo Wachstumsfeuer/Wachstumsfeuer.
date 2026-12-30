@@ -102,6 +102,7 @@ export default function PrivacyPage() {
 
       <section id="paypal">
         <h2>Freiwilliger Zahlungstest mit PayPal</h2>
+        <p>Bei aktiviertem E-Mail-Test für das freigegebene Testkonto verarbeitet Microsoft über Outlook die Testbestellnummer, Artikelauswahl, Beträge sowie die festgelegte Absender- und Testempfängeradresse. Die Bestätigung geht ausschließlich an dieses Testpostfach. Die E-Mail-Adresse des PayPal-Kontos und Lieferanschrift werden dafür nicht übernommen.</p>
         <p>Erst wenn du „Mit PayPal testen“ auswählst, sendet dein Browser die Auswahl
           an meinen Server. Er berechnet die Summe und übermittelt Produktart, Farbe,
           Größe, Anzahl, Preise, Versandkosten und eine zufällige Vorgangskennung an

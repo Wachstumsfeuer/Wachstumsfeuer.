@@ -1,12 +1,14 @@
 "use server";
 
+import { sendTestConfirmation } from "@/data/confirmation";
 import { resolveItems, recipient, sandboxDraft, ready } from "@/data/printful";
 import { randomUUID, createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { calculate, type Item } from "@/data/cart";
 
 const api = "https://api-m.sandbox.paypal.com";
-const cart = "https://wachstumsfeuer.de/warenkorb";
+const origin=process.env.WF_TEST_ORIGIN?.trim() || "https://wachstumsfeuer.de";
+const cart = origin + "/warenkorb";
 const session = "__Host-wf-paypal-test";
 const cookieOptions = { secure: true, httpOnly: true, sameSite: "lax", path: "/" } as const;
 const orderId = /^[A-Z0-9]{10,32}$/;
@@ -19,7 +21,7 @@ function credentials() {
   return id && secret && valid.test(id) && valid.test(secret) ? { id, secret } : null;
 }
 
-export async function testEnabled() { return Boolean(credentials()) && (["hoodie","shirt","tank"] as const).every(ready); }
+export async function testEnabled() { return /^https:\/\/(?:wachstumsfeuer\.de|(?:[a-z0-9-]+--)?wachstumsfeuer\.netlify\.app)$/.test(origin) && Boolean(credentials()) && (["hoodie","shirt","tank"] as const).every(ready); }
 
 async function request(path: string, init: RequestInit) {
   const res = await fetch(api + path, { ...init, redirect: "error", cache: "no-store",
@@ -78,7 +80,7 @@ export async function checkout(items: Item[]) {
   } catch { return null; }
 }
 
-export async function finishTest(id: string): Promise<false|"draft"|"simulation"|"pending"> {
+export async function finishTest(id: string): Promise<false|{draft:"draft"|"simulation"|"pending";mail:"off"|"accepted"|"pending"}> {
   try {
     const jar = await cookies();
     const [expected, nonce, encoded] = (jar.get(session)?.value ?? "").split(":");
@@ -91,22 +93,26 @@ export async function finishTest(id: string): Promise<false|"draft"|"simulation"
     const path = "/v2/checkout/orders/" + id;
     const order = await request(path, { headers });
     const unit = order.purchase_units?.[0];
+    const seller=process.env.PAYPAL_SANDBOX_MERCHANT_ID?.trim();
+    if(seller && unit?.payee?.merchant_id!==seller) return false;
     if (order.id !== id || order.purchase_units?.length !== 1 || unit?.custom_id !== binding ||
         unit.amount?.currency_code !== "EUR" || unit.amount?.value !== amount(total).value) return false;
     if (order.status !== "APPROVED" && order.status !== "COMPLETED") return false;
     recipient(unit.shipping);
     const buyer=order.payer?.payer_id || order.payment_source?.paypal?.account_id;
-    if(process.env.PRINTFUL_SANDBOX_DRAFTS==="enabled" && (!buyer || buyer!==process.env.PAYPAL_ALLOWED_TEST_BUYER))return false;
+    if((process.env.PRINTFUL_SANDBOX_DRAFTS==="enabled" || process.env.WF_TEST_MAIL==="enabled") && (!buyer || buyer!==process.env.PAYPAL_ALLOWED_TEST_BUYER))return false;
     const result = order.status === "COMPLETED" ? order : await request(path + "/capture", {
       method: "POST", headers: { ...headers, "PayPal-Request-Id": "capture-" + id }, body: "{}",
     });
     const capture = result.purchase_units?.[0]?.payments?.captures?.[0];
     if (result.id !== id || result.status !== "COMPLETED" || capture?.status !== "COMPLETED" ||
         capture.amount?.currency_code !== "EUR" || capture.amount?.value !== unit.amount.value) return false;
-    let state:"draft"|"simulation";
-    try{state=await sandboxDraft(id,buyer,unit.shipping,variants)}
-    catch{return "pending" as const}
+    const [draft,mail]=await Promise.all([
+      sandboxDraft(id,buyer,unit.shipping,variants).catch(()=>"pending" as const),
+      order.status==="COMPLETED" && process.env.WF_TEST_MAIL==="enabled" ? "pending" as const : sendTestConfirmation(id,cartItems,buyer)
+    ]);
+    if(draft==="pending") return {draft,mail};
     jar.set(session, "", { ...cookieOptions, maxAge: 0 });
-    return state;
+    return {draft,mail};
   } catch { return false; }
 }

@@ -13,8 +13,15 @@ function load(file){
 const id="SANDBOX12345678",variant={id:345,sync_product_id:123,synced:true,availability_status:"active",color:"Black",size:"M"}
 let available=[variant],order,posts=0,captures=0,draft,fail=false
 const response=data=>({ok:true,json:async()=>data})
+let mails=[]
 async function mock(url,opts){
   const u=new URL(url),p=u.pathname
+  if(u.hostname==="login.microsoftonline.com")return response({access_token:"test"})
+  if(u.hostname==="graph.microsoft.com" && p==="/v1.0/me/sendMail"){
+    mails.push(opts)
+    if(mails.length===1)throw Error("timeout")
+    return {status:202}
+  }
   if(u.hostname==="api.printful.com"){
     if(["/store/products/124","/store/products/125"].includes(p)){
       const n=Number(p.split("/").pop())
@@ -36,9 +43,9 @@ async function mock(url,opts){
       order.purchase_units[0].shipping={name:{full_name:"Test Person"},address:{country_code:"DE",address_line_1:"Testweg 1",postal_code:"77652",admin_area_2:"Offenburg"}}
       return response({id,links:[{rel:"payer-action",href:"https://www.sandbox.paypal.com/checkoutnow?token="+id}]})
     }
-    if(p==="/v2/checkout/orders/"+id)return response(order)
+    if(p==="/v2/checkout/orders/"+id)return response(structuredClone(order))
     if(p==="/v2/checkout/orders/"+id+"/capture"){
-      captures++;order.status="COMPLETED";order.purchase_units[0].payments={captures:[{status:"COMPLETED",amount:order.purchase_units[0].amount}]};return response(order)
+      captures++;order.status="COMPLETED";order.purchase_units[0].payments={captures:[{status:"COMPLETED",amount:order.purchase_units[0].amount}]};return response(structuredClone(order))
     }
   }
   throw Error("Unexpected request")
@@ -62,14 +69,35 @@ async function run(){
  unit.amount.value="0.01";assert.equal(await finishTest(id),false);unit.amount.value="59.80"
  unit.shipping.address.country_code="FR";assert.equal(await finishTest(id),false);unit.shipping.address.country_code="DE"
  available=[{...variant,id:777}];assert.equal(await finishTest(id),false);available=[variant]
- assert.equal(captures,0);assert.equal(await finishTest(id),"simulation");assert.equal(posts,0)
+ assert.equal(captures,0);assert.deepEqual(await finishTest(id),{draft:"simulation",mail:"off"});assert.equal(posts,0)
  env.PRINTFUL_SANDBOX_DRAFTS="enabled"
  assert.ok(await checkout([{...item,qty:2}]));assert.equal(order.purchase_units[0].amount.value,"109.80")
  assert.equal(await finishTest(id),false);assert.equal(posts,0)
  env.PAYPAL_ALLOWED_TEST_BUYER="testbuyer";fail=true
- assert.equal(await finishTest(id),"draft");assert.equal(posts,1)
+ assert.deepEqual(await finishTest(id),{draft:"draft",mail:"off"});assert.equal(posts,1)
  assert.deepEqual(draft.items,[{sync_variant_id:345,quantity:2,retail_price:"54.90"}])
  assert.equal(await finishTest(id),false);assert.equal(posts,1)
+ assert.equal(mails.length,0)
+ Object.assign(env,{WF_TEST_MAIL:"enabled",OUTLOOK_CLIENT_ID:"fixture",OUTLOOK_REFRESH_TOKEN:"fixture",PRINTFUL_SANDBOX_DRAFTS:"off",PAYPAL_SANDBOX_MERCHANT_ID:"seller"})
+ assert.ok(await checkout(mixed))
+ assert.equal(await finishTest(id),false)
+ order.purchase_units[0].payee={merchant_id:"seller"}
+ order.payer.payer_id="other";assert.equal(await finishTest(id),false);assert.equal(mails.length,0)
+ order.payer.payer_id="testbuyer"
+ assert.deepEqual(await finishTest(id),{draft:"simulation",mail:"pending"})
+ assert.equal(await finishTest(id),false);assert.equal(mails.length,1)
+ assert.ok(await checkout(mixed))
+ order.purchase_units[0].payee={merchant_id:"seller"}
+ const count=captures+1
+ assert.deepEqual(await finishTest(id),{draft:"simulation",mail:"accepted"})
+ assert.equal(await finishTest(id),false);assert.equal(captures,count)
+ assert.equal(mails.length,2)
+ assert.equal(mails[0].body,mails[1].body)
+ const message=JSON.parse(mails[0].body)
+ assert.deepEqual(message.message.toRecipients,[{emailAddress:{address:"kontakt.wachstumsfeuer@outlook.de"}}])
+ for(const part of ["114,70 €","Versand 0,00 €","Tanktop","Hoodie","T-Shirt","[TEST]"])assert.ok(mails[0].body.includes(part))
+ assert.ok(!mails[0].body.includes("Testweg"))
+ console.log("OK — mail timeout and success, fixed recipient, test label, merchant, amount, privacy")
  console.log("OK — validated cart, variant changes, availability, shipping, amount, buyer, draft recovery and replay")
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

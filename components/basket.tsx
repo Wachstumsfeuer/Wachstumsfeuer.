@@ -103,11 +103,12 @@ export function AddItem({ slug, sizes }: { slug: string; sizes: string[] }) {
 
 export function PayPalReturn({token}: {token: string}) {
   const started = useRef(false);
+  const [mail,setMail]=useState<"off"|"accepted"|"pending">("off");
   const [result, setResult] = useState<"checking" | "draft" | "simulation" | "pending" | "error">("checking");
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    finishTest(token).then(ok => setResult(ok || "error")).catch(() => setResult("error"));
+    finishTest(token).then(ok => { if(ok) setMail(ok.mail); setResult(ok ? ok.draft : "error"); }).catch(() => setResult("error"));
   }, [token]);
   useEffect(() => {
     if (result !== "checking" && result !== "pending") window.history.replaceState(null, "", "/warenkorb");
@@ -115,6 +116,8 @@ export function PayPalReturn({token}: {token: string}) {
   return <div className={"mb-6 rounded-xl p-5 " + (result === "error" ? "bg-[#fce6da]" : "bg-[#e6efcc]")} role="status">
     <strong>{result === "checking" ? "PayPal-Testzahlung wird geprüft …" :
       result==="draft"?"PayPal-Test bestätigt · Printful-Entwurf gespeichert.":result==="simulation"?"PayPal-Test bestätigt · keine Übermittlung an Printful.":result==="pending"?"PayPal-Test bestätigt. Entwurf unklar. Prüfe Printful und lade diese Seite bei Bedarf neu.":"Test fehlgeschlagen. Prüfe Testkonto, deutsche Lieferadresse und Verfügbarkeit."}</strong>
+    {mail==="accepted" && <p>Der Versanddienst hat die Testbestätigung angenommen.</p>}
+    {mail==="pending" && <p>Versand der Testbestätigung unklar. Prüfe in Outlook den Ordner „Gesendet“. Bitte nicht erneut bezahlen.</p>}
     <p>Es wurde kein Geld abgebucht und keine Bestellung ausgelöst. Dein Testwarenkorb bleibt erhalten.</p>
   </div>;
 }

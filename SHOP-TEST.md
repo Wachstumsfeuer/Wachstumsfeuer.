@@ -13,3 +13,15 @@ Die private statische Vorschau rechnet lokal. Der Serverstand unterstützt aussc
 ## Vor dem Verkauf
 
 OPERATOR_STREET, OPERATOR_POSTCODE_CITY und OPERATOR_PHONE ergänzen. Impressum, Datenschutz, Widerruf, Rücksendungen, Steuerangaben und Produktinformationen prüfen. Live-Zahlungen, dauerhafte Bestellverwaltung, Abgleich bei abgebrochener Rückkehr, Bestellbestätigung und Produktionsfreigabe sind separat umzusetzen und zu testen.
+
+## Bestellbestätigung und PayPal
+
+Für eine geschützte Netlify-Vorschau WF_TEST_ORIGIN auf die genaue HTTPS-Adresse des Projekts ohne Schrägstrich am Ende setzen. Ohne Angabe ist wachstumsfeuer.de eingestellt. Unter PayPal Developer → Apps & Credentials → Sandbox die REST-App des gewünschten Sandbox-Geschäftskontos auswählen. Mit PAYPAL_SANDBOX_MERCHANT_ID kann die Empfänger-ID zusätzlich vor der Zahlung geprüft werden. Dafür die Händler-ID des Sandbox-Kontos verwenden, keine Client-ID. Keine Live-Schlüssel verwenden.
+
+Der Mailtest ist standardmäßig aus. Für das private Outlook.de-Postfach eine eigene Microsoft-App für persönliche Konten mit öffentlichen Clientflows und ausschließlich delegiertem Microsoft Graph Mail.Send sowie offline_access registrieren. Keine Leseberechtigung erteilen.
+
+1. Auf dem eigenen Computer mit Node 20 oder neuer `node scripts/outlook-setup.mjs APP-ID` ausführen und nur mit kontakt.wachstumsfeuer@outlook.de autorisieren. Anmeldecode und lokale Datei niemals weitergeben.
+2. OUTLOOK_CLIENT_ID und OUTLOOK_REFRESH_TOKEN aus der lokalen Datei als vertrauliche serverseitige Variablen in Netlify eintragen und die Datei löschen. Bei abgelaufener oder widerrufener Freigabe neu autorisieren.
+3. PAYPAL_ALLOWED_TEST_BUYER als Käufer-ID des persönlichen Sandbox-Kontos eintragen, WF_TEST_MAIL auf enabled setzen. Test nur auf der geschützten Serverversion durchführen.
+
+Erst nach geprüfter Sandbox-Zahlung bei der Rückkehr in den Shop erfolgt ein Versandversuch an kontakt.wachstumsfeuer@outlook.de. Bei unklarem Status den Ordner Gesendet prüfen. Keine automatische Wiederholung bei Zeitüberschreitung. Es gibt noch keine Hintergrundwarteschlange, dauerhafte Duplikatsperre für parallele Anfragen oder Live-Mails an Kunden.
