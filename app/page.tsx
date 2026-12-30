@@ -1,3 +1,4 @@
+import { Secret } from "@/components/secret";
 import Image from "next/image";
 import Link from "next/link";
 import { BookCard } from "@/components/book-card";
@@ -13,9 +14,9 @@ export default function Home() {
       <EmberScene />
       <section id="themen" className="wf-section wf-light">
         <div className="wf-container">
-          <div className="wf-intro">
+          <div className="wf-intro" id="mike">
             <h2 className="display">Was bewegt<br />dich gerade?</h2>
-            <p>Keine endlosen Listen. Nur gute Gründe zu lesen. Entdecke Ideen und Bücher für die Fragen, die dich wirklich beschäftigen.</p>
+            <p>Ich bin Mike Bauer. Jedes Buch hier habe ich selbst gelesen oder zu Ende gehört. Zu jedem stelle ich dir drei Fragen, die du mit in deinen Alltag nehmen kannst.</p>
           </div>
           <div className="wf-categories">
             {categories.map(category => (
@@ -26,7 +27,7 @@ export default function Home() {
               </Link>
             ))}
           </div>
-          <Link className="wf-text-link" href="/kategorien">Alle Kategorien <span aria-hidden="true">→</span></Link>
+          <Link className="wf-text-link" href="/buecher">Alle Bücher <span aria-hidden="true">→</span></Link>
         </div>
       </section>
 
@@ -68,6 +69,7 @@ export default function Home() {
             <Link className="wf-button" href="/buecher">Bücher entdecken <span aria-hidden="true">→</span></Link>
             <a className="wf-outline" href="#anfang">Von vorn erleben ↑</a>
           </div>
+          <Secret index={2}/>
         </div>
       </section>
     </main>

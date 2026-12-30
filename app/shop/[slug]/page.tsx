@@ -1,4 +1,4 @@
-import { printfulOptions } from "@/data/printful";
+import { printfulOptions,ready } from "@/data/printful";
 import { AddItem } from "@/components/basket";
 import { priceFor, shippingNote, sizesFor } from "@/data/shop";
 import type { Metadata } from "next";
@@ -10,9 +10,7 @@ import { Fit, Description } from "@/components/fit";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return products.map(({ slug }) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = getProduct((await params).slug);
@@ -23,7 +21,7 @@ export default async function ProductPage({ params }: Props) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
   const variants = await printfulOptions(product.kind);
-  const options = variants.length ? variants : [{ color: "Schwarz", sizes: sizesFor(product.kind) }];
+  const sizes = variants.length ? variants : sizesFor(product.kind);
   return <main className="mx-auto max-w-6xl px-5 py-7 sm:py-10">
     <Link href="/shop#kollektion" className="text-sm font-bold hover:underline">← Zurück zur Kollektion</Link>
     <div className="mt-6 grid items-start gap-8 md:grid-cols-2 lg:gap-16">
@@ -34,7 +32,8 @@ export default async function ProductPage({ params }: Props) {
         <p className="pt-5 text-2xl font-bold">{priceFor(product.kind)}</p>
         <p className="pt-1 text-sm leading-6 text-black/65">{shippingNote}</p>
         <Description kind={product.kind}/>
-        <AddItem key={product.slug} slug={product.slug} sizes={options[0].sizes}/>
+        <AddItem key={product.slug} slug={product.slug} sizes={sizes}/>
+        <p className="pt-2 text-center text-xs">{variants.length?"Größen mit Printful abgeglichen":ready(product.kind)?"Verfügbarkeit ungeklärt · nur Anprobe im Testwarenkorb":"Mustergrößen · kein Live-Bestand"}</p>
         <p className="pt-3 text-center text-xs text-black/65">Vorschau · Kein echter Kauf möglich</p>
         <Fit kind={product.kind}/>
       </div>

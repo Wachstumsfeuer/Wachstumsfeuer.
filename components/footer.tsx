@@ -12,7 +12,7 @@ export function Footer() {
           <a className="mt-4 inline-block text-sm text-[#c7e76c] underline underline-offset-4 [overflow-wrap:anywhere]" href={`mailto:${email}`}>{email}</a>
         </div>
         <nav aria-label="Informationen" className="flex flex-wrap content-start gap-6 text-sm text-white/80">
-          <Link href="/ueber">Über Wachstumsfeuer</Link>
+          <Link href="/#mike">Über Wachstumsfeuer</Link>
           <Link href="/impressum">Impressum</Link>
           <Link href="/datenschutz">Datenschutz</Link>
         </nav>

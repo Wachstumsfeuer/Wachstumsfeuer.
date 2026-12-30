@@ -1,6 +1,7 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
+import { resolveItems, recipient, sandboxDraft, ready } from "@/data/printful";
+import { randomUUID, createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { calculate, type Item } from "@/data/cart";
 
@@ -18,7 +19,7 @@ function credentials() {
   return id && secret && valid.test(id) && valid.test(secret) ? { id, secret } : null;
 }
 
-export async function testEnabled() { return Boolean(credentials()); }
+export async function testEnabled() { return Boolean(credentials()) && (["hoodie","shirt","tank"] as const).every(ready); }
 
 async function request(path: string, init: RequestInit) {
   const res = await fetch(api + path, { ...init, redirect: "error", cache: "no-store",
@@ -43,15 +44,17 @@ async function authorize() {
 export async function checkout(items: Item[]) {
   try {
     const { lines, subtotal, shipping, total } = calculate(items);
-    if (!lines.length) return null;
+    if (!lines.length || !(await testEnabled())) return null;
+    const variants = await resolveItems(items);
     const nonce = randomUUID();
+    const binding = createHash("sha256").update(JSON.stringify([nonce,variants])).digest("hex");
     const order = await request("/v2/checkout/orders", {
       method: "POST",
       headers: { ...await authorize(), "PayPal-Request-Id": nonce },
       body: JSON.stringify({
         intent: "CAPTURE",
         purchase_units: [{
-          custom_id: nonce,
+          custom_id: binding,
           description: "Wachstumsfeuer – Testkauf ohne Versand",
           amount: { ...amount(total), breakdown: { item_total: amount(subtotal), shipping: amount(shipping) } },
           items: lines.map(({product, size, price, qty}) => ({
@@ -60,7 +63,7 @@ export async function checkout(items: Item[]) {
         }],
         payment_source: { paypal: { experience_context: {
           brand_name: "Wachstumsfeuer – Test", locale: "de-DE", user_action: "PAY_NOW",
-          shipping_preference: "NO_SHIPPING",
+          shipping_preference: "GET_FROM_FILE",
           return_url: cart + "?test=paypal", cancel_url: cart + "?test=abbruch",
         } } },
       }),
@@ -70,30 +73,40 @@ export async function checkout(items: Item[]) {
     const url = new URL(link.href);
     if (url.origin !== "https://www.sandbox.paypal.com" || url.username || url.password ||
         url.searchParams.get("token") !== order.id) return null;
-    (await cookies()).set(session, [order.id, nonce, total].join(":"), { ...cookieOptions, maxAge: 1800 });
+    (await cookies()).set(session, [order.id, nonce, Buffer.from(JSON.stringify(lines.map(l=>[l.product.slug,l.size,l.qty]))).toString("base64url")].join(":"), { ...cookieOptions, maxAge: 1800 });
     return url.href;
   } catch { return null; }
 }
 
-export async function finishTest(id: string) {
+export async function finishTest(id: string): Promise<false|"draft"|"simulation"|"pending"> {
   try {
     const jar = await cookies();
-    const [expected, nonce, cents] = (jar.get(session)?.value ?? "").split(":");
-    if (!orderId.test(id) || id !== expected || !nonce || !Number.isSafeInteger(Number(cents))) return false;
+    const [expected, nonce, encoded] = (jar.get(session)?.value ?? "").split(":");
+    if (!orderId.test(id) || id !== expected || !nonce || !encoded || encoded.length>2500) return false;
+    const cartItems:Item[]=JSON.parse(Buffer.from(encoded,"base64url").toString()).map(([slug,size,qty]:[string,string,number])=>({slug,size,qty}));
+    const {total}=calculate(cartItems);
+    const variants=await resolveItems(cartItems);
+    const binding=createHash("sha256").update(JSON.stringify([nonce,variants])).digest("hex");
     const headers = await authorize();
     const path = "/v2/checkout/orders/" + id;
     const order = await request(path, { headers });
     const unit = order.purchase_units?.[0];
-    if (order.id !== id || order.purchase_units?.length !== 1 || unit?.custom_id !== nonce ||
-        unit.amount?.currency_code !== "EUR" || unit.amount?.value !== amount(Number(cents)).value) return false;
+    if (order.id !== id || order.purchase_units?.length !== 1 || unit?.custom_id !== binding ||
+        unit.amount?.currency_code !== "EUR" || unit.amount?.value !== amount(total).value) return false;
     if (order.status !== "APPROVED" && order.status !== "COMPLETED") return false;
+    recipient(unit.shipping);
+    const buyer=order.payer?.payer_id || order.payment_source?.paypal?.account_id;
+    if(process.env.PRINTFUL_SANDBOX_DRAFTS==="enabled" && (!buyer || buyer!==process.env.PAYPAL_ALLOWED_TEST_BUYER))return false;
     const result = order.status === "COMPLETED" ? order : await request(path + "/capture", {
       method: "POST", headers: { ...headers, "PayPal-Request-Id": "capture-" + id }, body: "{}",
     });
     const capture = result.purchase_units?.[0]?.payments?.captures?.[0];
     if (result.id !== id || result.status !== "COMPLETED" || capture?.status !== "COMPLETED" ||
         capture.amount?.currency_code !== "EUR" || capture.amount?.value !== unit.amount.value) return false;
+    let state:"draft"|"simulation";
+    try{state=await sandboxDraft(id,buyer,unit.shipping,variants)}
+    catch{return "pending" as const}
     jar.set(session, "", { ...cookieOptions, maxAge: 0 });
-    return true;
+    return state;
   } catch { return false; }
 }

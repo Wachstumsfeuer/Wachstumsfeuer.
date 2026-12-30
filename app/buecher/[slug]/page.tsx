@@ -1,3 +1,4 @@
+import {amazonBook} from "@/data/partners";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -47,7 +48,7 @@ export default async function BookPage({ params }: BookPageProps) {
 
   if (!book) notFound();
 
-  const affiliate = getAffiliateLink(book);
+  const affiliate = getAffiliateLink(book) ?? amazonBook(book.slug);
 
   return (
     <main>
@@ -72,17 +73,18 @@ export default async function BookPage({ params }: BookPageProps) {
               {affiliate && (
                 <p id="affiliate-info" className="mb-3 max-w-md text-sm leading-6 text-[#244d3e]">
                   <strong>Werbung · Affiliate-Link</strong><br />
-                  Wenn du über diesen Link kaufst, kann ich eine Provision erhalten.
+                  {affiliate.shop==="Amazon.de" ? "Als Amazon-Partner verdiene ich an qualifizierten Verkäufen." : "Wenn du über diesen Link kaufst, kann ich eine Provision erhalten."}
                 </p>
               )}
               <a
                 href={affiliate?.url ?? book.publisherUrl}
-                rel={affiliate ? "sponsored" : undefined}
+                rel={affiliate ? "sponsored nofollow" : undefined}
                 aria-describedby={affiliate ? "affiliate-info" : undefined}
                 className="inline-block rounded-full bg-[#244d3e] px-6 py-3 font-bold text-white hover:bg-[#183a2d]"
               >
                 Buch bei {affiliate?.shop ?? book.publisher} ansehen <span aria-hidden>→</span>
               </a>
+              {affiliate && <a className="block mt-4 text-sm underline" href={book.publisherUrl}>Zum Verlag →</a>}
             </div>
           </div>
         </div>

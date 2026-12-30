@@ -19,12 +19,12 @@ export default function ShopPage() {
           <p className="mt-5 max-w-sm leading-6 text-white/80">Schwarz mit weißem Print. Drei Unisex-Styles für den Alltag und das Training.</p>
           <a href="#kollektion" className="mt-7 inline-flex items-center gap-6 rounded-full bg-[#c7e76c] px-6 py-3 text-sm font-bold hover:bg-white" style={{color:"#15201c"}}>Kollektion ansehen <span aria-hidden="true">↓</span></a>
         </div>
-        <Link href={"/shop/"+hoodie.slug} aria-label="Hoodie Nobody Cares. Just Win. ansehen" className="group relative isolate mx-auto flex aspect-[1.14] w-full max-w-[500px] items-center justify-center">
+        <Link href={"/shop/"+hoodie.slug} aria-label="Hoodie Nobody Cares. Just Win. ansehen" className="turntable group relative isolate mx-auto flex aspect-[1.14] w-full max-w-[500px] items-center justify-center">
           <div className="absolute -z-10 aspect-square w-[72%] rounded-full bg-[#c7e76c]"/>
-          <svg aria-hidden="true" className="pointer-events-none absolute -z-10 w-[145%] opacity-30" viewBox="0 0 640 480" fill="none" stroke="#bfd49d" strokeWidth=".7">
+          <svg aria-hidden="true" className="pointer-events-none absolute -z-10 w-[145%] opacity-30" viewBox="0 0 640 480" fill="none" stroke="#efaa62" strokeWidth=".7">
             {Array.from({length:16},(_,i)=><ellipse key={i} cx="320" cy="240" rx={228+i*9} ry={109+i*8} transform="rotate(-27 320 240)"/>)}
           </svg>
-          <Image priority width={1000} height={1000} sizes="(max-width: 760px) 84vw, 460px" src="/mockups/hoodie-back.webp" alt="Schwarzer Hoodie mit weißem Rückenprint" className="w-[83%] rotate-[7deg] drop-shadow-2xl motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-0"/>
+          <div className="rotation"><Image width={1000} height={1000} src="/mockups/hoodie-front.webp" alt="Vorderseite des Hoodies" className="front" /><Image priority width={1000} height={1000} sizes="(max-width: 760px) 84vw, 460px" src="/mockups/hoodie-back.webp" alt="Schwarzer Hoodie mit weißem Rückenprint" className="back"/></div>
         </Link>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import {partnerActive} from "@/data/partners";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal";
 import { email } from "@/components/footer";
@@ -67,7 +68,11 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>Büchersuche und Links zu Verlagen</h2>
+        <h2>Versteckte Botschaften</h2>
+        <p>Dein Browser merkt sich in diesem Tab, welche Botschaften du entdeckt hast. Diese Information bleibt im Sitzungsspeicher deines Browsers und wird nicht an mich übermittelt.</p>
+      </section>
+      <section>
+        <h2>Büchersuche und externe Buchlinks</h2>
         <p>Die Suche filtert die Bücher direkt in deinem Browser. Deine Suchbegriffe
           werden dabei nicht an meinen Server oder einen Suchdienst geschickt. Öffnest du
           eine Kategorie über einen Link, kann die Kategorie Teil der protokollierten
@@ -76,7 +81,7 @@ export default function PrivacyPage() {
           zu einem Verlag folgst, verbindet sich dein Browser mit dessen Website. Dabei
           erhält der Verlag unter anderem deine IP-Adresse und je nach Browsereinstellung
           die Herkunftsseite. Dort gelten die Datenschutzhinweise des jeweiligen Verlags.
-          Die aktuellen Buchlinks enthalten keine Affiliate-Kennung.</p>
+          {partnerActive ? "Bei gekennzeichneten Werbelinks erhält Amazon.de beim Anklicken meine Partnerkennung und kann Käufe darüber zuordnen. Dort gelten die Datenschutzhinweise von Amazon." : "Die aktuellen Buchlinks enthalten keine Affiliate-Kennung."}</p>
       </section>
 
       <section>
@@ -90,9 +95,9 @@ export default function PrivacyPage() {
           (§ 25 Abs. 2 Nr. 2 TDDDG). Soweit dabei personenbezogene Daten verarbeitet werden,
           ist mein berechtigtes Interesse, den Warenkorb in der Vorschau funktionsfähig
           anzubieten (Art. 6 Abs. 1 Buchst. f DSGVO).</p>
-        <p>Mein Server ruft bei Printful Produktvarianten und Größen ab. Dabei übermittelt
+        <p>Bei aktiver Anbindung ruft mein Server bei Printful Produktvarianten und Größen ab. Dabei übermittelt
           er weder deine IP-Adresse noch deinen Warenkorb oder deine Kontaktdaten an Printful.
-          Es wird kein Druckauftrag ausgelöst.</p>
+          Die lokale Warenkorbprüfung überträgt keine Angaben an die Zahlungs- oder Versanddienste. Es wird kein Druckauftrag ausgelöst.</p>
       </section>
 
       <section id="paypal">
@@ -104,7 +109,7 @@ export default function PrivacyPage() {
           PayPal-Sandbox. Bitte nutze nur ein Testkäuferkonto. Es wird kein echtes
           Geld abgebucht und keine Lieferung veranlasst.</p>
         <p>Für die Zuordnung nach deiner Rückkehr speichere ich die Testauftragsnummer,
-          die Vorgangskennung und den Gesamtbetrag in einem technisch erforderlichen
+          die Vorgangskennung und die Artikelauswahl mit Mengen und Größen in einem technisch erforderlichen
           Cookie („__Host-wf-paypal-test“, § 25 Abs. 2 Nr. 2 TDDDG). Nach erfolgreicher
           Bestätigung wird es gelöscht, andernfalls läuft es spätestens nach 30 Minuten ab.</p>
         <p>Auf der Testseite verarbeitet PayPal auch Verbindungsdaten wie deine IP-Adresse
@@ -112,7 +117,7 @@ export default function PrivacyPage() {
           Testauftragsnummer und Testkäuferkennung in der aufgerufenen Adresse und damit
           in den oben beschriebenen Protokollen stehen. Mein Server prüft den Vorgang
           bei PayPal und schließt die freigegebene Testzahlung ab. Er legt keine
-          Bestelldatenbank an. Der Vorgang kann im PayPal-Testkonto sichtbar bleiben.</p>
+          Bestelldatenbank an. Die von PayPal gelieferte Testadresse wird auf eine deutsche Lieferanschrift geprüft. Wenn der Entwurfstest für das Testkäuferkonto aktiviert ist, gehen der fiktive Empfängername, die Testanschrift, eine Auftragskennung und die Artikelauswahl an Printful zur Anlage eines unbestätigten Entwurfs. Dieser bleibt dort bis zur Löschung gespeichert. Verwende ausschließlich fiktive Testdaten. Der Vorgang kann im PayPal-Testkonto sichtbar bleiben.</p>
         <p>Mein berechtigtes Interesse ist es, die Zahlungsfunktion vor dem Verkaufsstart
           zu prüfen und Fehler zu beheben (Art. 6 Abs. 1 Buchst. f DSGVO). Ich benötige
           die Testangaben nur für diese Prüfung. Für PayPals eigene Verarbeitung und

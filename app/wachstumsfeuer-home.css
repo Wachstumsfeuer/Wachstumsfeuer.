@@ -26,7 +26,7 @@
 .wf-text-link { display: inline-flex; gap: .75rem; align-items: center; font-weight: 700; font-size: .9rem; text-decoration: underline; text-underline-offset: .35em; }
 .wf-text-link:hover { color: #b36130; }
 body:has(.wf-home)>header{background:#10130ff2;color:#fff4df;border-color:#ffc77721}
-body:has(.wf-home)>header nav a:last-child{background:#eab17a;color:#191812}
+body:has(.wf-home)>header nav .bag{background:#eab17a;color:#191812}
 body:has(.wf-home)>header a span{color:#eab17a}
 .wf-home{--bar:69px;--panel:calc(100svh - var(--bar));position:relative;isolation:isolate;background:#10130f}
 .wf-story{display:contents}
@@ -64,7 +64,7 @@ body:has(.wf-home)>header a span{color:#eab17a}
 .wf-closing .wf-actions{justify-content:center}
 .wf-closing h2{font-size:clamp(2.4rem,5vw,5rem)}
 @media(max-width:899px){
-.wf-home{--bar:93px}
+.wf-home{--bar:61px}
 .wf-chapter,.wf-section,.wf-collection,.wf-closing{padding:calc(var(--panel)*.40) 6% 2rem;align-items:center}
 .wf-home :is(.wf-chapter-inner,.wf-container,.wf-collection-copy){width:100%;padding:0}
 .wf-home h1,.wf-home h2{font-size:clamp(2.65rem,9vw,4rem);margin-bottom:1rem}
@@ -116,7 +116,7 @@ html:has(.wf-home){scroll-behavior:auto}
 .wf-home .wf-light .wf-container,.wf-story-copy .wf-chapter:nth-child(6) .wf-chapter-inner{text-shadow:0 2px 9px #1119}
 .wf-home .wf-light .wf-container{background:radial-gradient(ellipse,#0c201da8,transparent 76%)}
 @media(prefers-reduced-motion:no-preference){
-body:has(.wf-home)>header svg{animation:wf-breathe 2.4s ease-in-out infinite alternate;transform-origin:50% 90%}
+body:has(.wf-home)>header a svg{animation:wf-breathe 2.4s ease-in-out infinite alternate;transform-origin:50% 90%}
 @keyframes wf-breathe{to{transform:rotate(5deg) scale(.96,1.08);filter:drop-shadow(0 0 4px #ff923d88)}}
 .wf-books .book-display{transform-origin:left center;transition:transform .44s}
 .wf-books a:is(:hover,:focus-visible) .book-display{transform:perspective(600px) rotateY(-19deg)}

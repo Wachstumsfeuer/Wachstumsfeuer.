@@ -36,7 +36,46 @@ function useItems() { return useSyncExternalStore(subscribe, read, () => empty);
 const primary = "block w-full rounded-full bg-[#244d3e] px-5 py-3 text-center font-bold text-white disabled:bg-[#dfe3dd] disabled:text-[#354339] enabled:cursor-pointer enabled:hover:bg-[#15201c]";
 export function BasketLink() {
   const count = useItems().reduce((sum, item) => sum + item.qty, 0);
-  return <Link href="/warenkorb" className="rounded-full bg-[#e6efcc] px-3 py-2 font-bold">Warenkorb ({count})</Link>;
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    function show(){ dialog.current?.showModal() }
+    document.addEventListener("wf-basket",show);
+    return ()=>document.removeEventListener("wf-basket",show);
+  },[]);
+  return <>
+    <button className="bag" aria-label={"Warenkorb ("+count+")"} aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>{count}
+    </button>
+    <dialog ref={dialog} className="drawer" aria-label="Warenkorb" onClick={e=>{
+      if(e.target===dialog.current || (e.target as Element).closest("a")) dialog.current?.close()
+    }}>
+      <div className="drawer-body">
+        <button className="close" aria-label="Warenkorb schließen" onClick={()=>dialog.current?.close()}>×</button>
+        <p className="text-xs tracking-widest uppercase">Kollektion 01 · Testmodus</p>
+        <h2 className="display my-6 text-4xl">Dein Warenkorb</h2>
+        <Basket enabled={false} drawer/>
+      </div>
+    </dialog>
+  </>;
+}
+
+function fly(source:HTMLElement){
+  const bag=document.querySelector(".bag");
+  if(!bag||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const start=source.getBoundingClientRect(),end=bag.getBoundingClientRect();
+  for(let i=0;i<12;i++){
+    const dot=document.createElement("i");
+    dot.className="ember-dot";
+    document.body.append(dot);
+    const x=start.left+start.width/2,y=start.top+18;
+    const dx=end.left+end.width/2,dy=end.top+18;
+    const move=dot.animate([
+      {transform:"translate("+x+"px,"+y+"px)"},
+      {transform:"translate("+((x+dx)/2+Math.random()*105-50)+"px,"+((dy+y)/2-55)+"px)",opacity:1},
+      {transform:"translate("+dx+"px,"+dy+"px)",opacity:0}
+    ],{duration:480+i*20,easing:"ease-in",fill:"both"});
+    move.onfinish=()=>dot.remove();
+  }
 }
 
 export function AddItem({ slug, sizes }: { slug: string; sizes: string[] }) {
@@ -57,34 +96,38 @@ export function AddItem({ slug, sizes }: { slug: string; sizes: string[] }) {
         <button key={s} aria-pressed={size === s} onClick={() => {choose(s); confirm(false);}}
           className="min-h-11 min-w-11 cursor-pointer hover:border-black rounded-lg border border-black/20 px-3 py-2 font-bold aria-pressed:bg-[#15201c] aria-pressed:text-white">{s}</button>)}</div>
     </fieldset>
-    <button className={primary} disabled={!size || full} onClick={add}>{full ? "Maximal 10 pro Größe" : !size ? "Bitte Größe wählen" : "In den Warenkorb"}</button>
-    <div role="status">{added && <p className="mt-3 text-center">Größe {size} hinzugefügt. <Link className="font-bold underline" href="/warenkorb">Zum Warenkorb →</Link></p>}</div>
+    <button className={primary} disabled={!size || full} onClick={e=>{fly(e.currentTarget);add()}}>{full ? "Maximal 10 pro Größe" : !size ? "Bitte Größe wählen" : "In den Warenkorb"}</button>
+    <div role="status">{added && <p className="mt-3 text-center">Größe {size} hinzugefügt. <button className="font-bold underline" onClick={()=>document.dispatchEvent(new Event("wf-basket"))}>Zum Warenkorb →</button></p>}</div>
   </div>;
 }
 
 export function PayPalReturn({token}: {token: string}) {
   const started = useRef(false);
-  const [result, setResult] = useState<"checking" | "ok" | "error">("checking");
+  const [result, setResult] = useState<"checking" | "draft" | "simulation" | "pending" | "error">("checking");
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    finishTest(token).then(ok => setResult(ok ? "ok" : "error")).catch(() => setResult("error"));
+    finishTest(token).then(ok => setResult(ok || "error")).catch(() => setResult("error"));
   }, [token]);
   useEffect(() => {
-    if (result !== "checking") window.history.replaceState(null, "", "/warenkorb");
+    if (result !== "checking" && result !== "pending") window.history.replaceState(null, "", "/warenkorb");
   }, [result]);
   return <div className={"mb-6 rounded-xl p-5 " + (result === "error" ? "bg-[#fce6da]" : "bg-[#e6efcc]")} role="status">
     <strong>{result === "checking" ? "PayPal-Testzahlung wird geprüft …" :
-      result === "ok" ? "PayPal hat die Testzahlung bestätigt." : "Die Testzahlung konnte nicht bestätigt werden."}</strong>
+      result==="draft"?"PayPal-Test bestätigt · Printful-Entwurf gespeichert.":result==="simulation"?"PayPal-Test bestätigt · keine Übermittlung an Printful.":result==="pending"?"PayPal-Test bestätigt. Entwurf unklar. Prüfe Printful und lade diese Seite bei Bedarf neu.":"Test fehlgeschlagen. Prüfe Testkonto, deutsche Lieferadresse und Verfügbarkeit."}</strong>
     <p>Es wurde kein Geld abgebucht und keine Bestellung ausgelöst. Dein Testwarenkorb bleibt erhalten.</p>
   </div>;
 }
 
-export function Basket({enabled}: {enabled: boolean}) {
+export function Basket({enabled,drawer=false}: {enabled: boolean;drawer?:boolean}) {
+  const [checked,setChecked]=useState("");
+  const demo = process.env.NEXT_PUBLIC_WF_PREVIEW==="yes";
   const items = useItems();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const {lines, subtotal, shipping, total} = calculate(items);
+  const review = JSON.stringify(items);
+  const tested = checked===review;
   useEffect(() => {
     const resume = () => setBusy(false);
     window.addEventListener("pageshow", resume);
@@ -133,8 +176,25 @@ export function Basket({enabled}: {enabled: boolean}) {
         <div className="my-5"><div className="mb-2 h-2 overflow-hidden rounded-full bg-[#ebe9e2]"><div className="h-full rounded-full bg-[#547733] motion-safe:transition-all" style={{width:Math.min(100,subtotal/freeFrom*100)+"%"}} /></div><p className="text-sm text-[#244d3e]">{shipping ? "Noch " + money(freeFrom - subtotal) + " bis zum Gratisversand." : "Du erhältst kostenlosen Versand."}</p></div>
         <p className="mb-6 flex justify-between border-t border-black/15 pt-5 text-xl font-bold">Gesamt <span>{money(total)}</span></p>
       </div>
-      <button className={primary} disabled={!enabled || busy} onClick={pay}>{busy ? "Weiter zur PayPal-Sandbox …" : enabled ? "Mit PayPal testen" : "Testkasse in Vorbereitung"}</button>
-      <p className="mt-3 text-sm text-black/65">Kein echter Kauf oder Versand. {enabled && <>Verwende nur ein PayPal-Sandbox-Käuferkonto. Beim Klick wird ein Testvorgang bei PayPal erstellt. <Link className="underline" href="/datenschutz#paypal">Mehr zum Datenschutz</Link></>}</p>
+      {drawer ? <Link className={primary+" wf-check"} href="/warenkorb">Bestellung prüfen →</Link> :
+        <section className="wf-order">
+          <h3>Dein Probelauf</h3>
+          <p>Lieferland Deutschland · Standardversand</p>
+          <p>Keine echte Zahlung, kein Druck und kein Versand.</p>
+          {enabled ? <>
+            <p>Nur mit einem PayPal-Sandbox-Konto und einer fiktiven deutschen Lieferadresse testen. Für freigegebene Testkonten kann ein Entwurf bei Printful entstehen. <Link className="underline" href="/datenschutz#paypal">Datenschutz</Link></p>
+            <button className={primary} disabled={busy} onClick={pay}>{busy?"Weiter zur Sandbox …":"Mit PayPal testen"}</button>
+          </> : <>
+            <p>{demo?"Diese Vorschau arbeitet mit Mustergrößen.":"Die externe Testkasse ist noch nicht verbunden."} Der Probelauf prüft nur deine Auswahl und die Berechnung im Browser.</p>
+            <button className={primary} onClick={()=>setChecked(tested?"":review)}>{tested?"Prüfung schließen":"Warenkorb testen"}</button>
+            {tested&&<div role="status" className="wf-receipt">
+              <strong>✓ Beträge geprüft</strong>
+              {lines.map(l=><p key={l.id}>{l.qty} × {l.product.type} · Schwarz · {l.size} — {money(l.price*l.qty)}</p>)}
+              <p>Versand {money(shipping)} · Gesamt {money(total)}</p>
+              <p>Verfügbarkeit und Zahlung wurden nicht geprüft. Keine Daten an PayPal oder Printful gesendet.</p>
+            </div>}
+          </>}
+        </section>}
       {error && <p role="alert">Die Testkasse ist gerade nicht erreichbar. Dein Warenkorb bleibt erhalten.</p>}
     </aside>
   </div>;

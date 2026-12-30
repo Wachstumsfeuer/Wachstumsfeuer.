@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./fire.css";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 
